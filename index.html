@@ -148,7 +148,7 @@ function renderLogin(errMsg = "") {
         <h1 style="font-size:20px;margin:0 0 8px">AXion AI 사역팀 회의실</h1>
         <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px">발급된 접속 토큰을 입력하면 작업 보드·교차 검수·승인 게이트가 열립니다.</p>
         <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">접속 토큰</label>
-        <input id="tok-in" type="password" placeholder="adm_... 또는 agt_..." required autocomplete="off" />
+        <input id="tok-in" type="password" placeholder="발급된 토큰 전체를 붙여넣기 (64자리)" required autocomplete="off" />
         <button class="btn-pri" type="submit">회의실 들어가기</button>
         ${errMsg ? `<div class="err">${esc(errMsg)}</div>` : ""}
       </form>
