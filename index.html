@@ -230,6 +230,7 @@ function render() {
       <h3>#${r.id} ${esc(r.title)}</h3>
       <p class="req-body">${esc(r.body)}</p>
       <div class="meta-row">
+        <span>갱신: <b>${esc(fmtTime(r.updated_at))}</b></span>
         <span>담당: <b>${esc(owner?.name || r.owner)}</b></span>
         <span>검수: <b>${esc(checker?.name || r.checker)}</b></span>
         ${r.schedule_note ? `<span class="sched">⏰ ${esc(r.schedule_note)}</span>` : ""}
