@@ -116,7 +116,9 @@ async function apiGet(tok) {
   const res = await fetch(API + "?format=json", {
     headers: { "X-AI-Token": tok, "Accept": "application/json" }
   });
-  return { status: res.status, data: await res.json() };
+  let data = {};
+  try { data = await res.json(); } catch {}
+  return { status: res.status, data };
 }
 
 async function apiPost(body) {
@@ -157,17 +159,31 @@ function renderLogin(errMsg = "") {
 
 async function handleLogin(e) {
   e.preventDefault();
-  const tok = document.getElementById("tok-in").value.trim();
-  if (!tok) return;
-  const r = await apiGet(tok);
-  if (r.status !== 200 || !r.data.ok) {
-    renderLogin("유효하지 않거나 비활성화된 토큰입니다.");
+  const raw = document.getElementById("tok-in").value;
+  const tok = raw.replace(/\s+/g, "");
+  if (!tok) {
+    renderLogin("토큰을 입력해 주세요.");
     return;
   }
-  localStorage.setItem(STORAGE_KEY, tok);
-  state = r.data;
-  flashMsg = "";
-  render();
+  if (/[^\x21-\x7E]/.test(tok)) {
+    renderLogin("토큰에 영문·숫자 외의 문자가 섞여 있습니다. 토큰 값만 다시 복사해 주세요.");
+    return;
+  }
+  const btn = e.target.querySelector("button[type=submit]");
+  if (btn) { btn.disabled = true; btn.textContent = "확인 중..."; }
+  try {
+    const r = await apiGet(tok);
+    if (r.status !== 200 || !r.data.ok) {
+      renderLogin("유효하지 않거나 비활성화된 토큰입니다.");
+      return;
+    }
+    try { localStorage.setItem(STORAGE_KEY, tok); } catch {}
+    state = r.data;
+    flashMsg = "";
+    render();
+  } catch (err) {
+    renderLogin("연결에 실패했습니다. 잠시 후 다시 눌러 주세요. (" + (err?.message || "network") + ")");
+  }
 }
 
 function logout() {
