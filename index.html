@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AXion AI 사역팀 회의실</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--pri:#1d4ed8;--pri-bg:#eff6ff;--ok:#15803d;--ok-bg:#f0fdf4;--warn:#b45309;--warn-bg:#fffbeb;--bad:#b91c1c;--bad-bg:#fef2f2}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);word-break:keep-all;line-height:1.5}
+  .wrap{max-width:720px;margin:0 auto;padding:14px 14px 64px}
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-box{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+  .badge{display:inline-block;font-size:11px;font-weight:700;color:var(--pri);background:var(--pri-bg);padding:4px 10px;border-radius:999px;margin-bottom:10px}
+  header{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  .h-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .h-title{font-size:18px;font-weight:800;margin:0;letter-spacing:-.02em}
+  .role-b{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--pri-bg);color:var(--pri)}
+  .role-b.agent{background:#f3f4f6;color:#374151}
+  .h-sub{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  .agents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+  .ag-chip{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fafafa;min-width:0}
+  .ag-b{width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:0 0 auto}
+  .ag-n{font-size:12.5px;font-weight:700}
+  .ag-r{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .flash{background:var(--ok-bg);border:1px solid #bbf7d0;color:var(--ok);padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:12px}
+  .err{background:var(--bad-bg);border:1px solid #fecaca;color:var(--bad);padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;margin-top:10px}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:var(--card);color:#374151;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn-new{border:0;background:var(--pri);color:#fff;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .btn-out{border:1px solid var(--line);background:#fff;color:#4b5563;padding:5px 10px;border-radius:8px;font-size:11.5px;font-weight:600;cursor:pointer}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}
+  .new-box{display:none}
+  .new-box.open{display:block}
+  .req-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .mode{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:#f3f4f6;color:#374151}
+  .st{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
+  .st-pending{background:#f3f4f6;color:#4b5563}
+  .st-in_progress{background:var(--pri-bg);color:var(--pri)}
+  .st-review{background:var(--warn-bg);color:var(--warn)}
+  .st-done{background:var(--ok-bg);color:var(--ok)}
+  .turn{margin-left:auto;font-size:11.5px;color:var(--muted)}
+  h3{font-size:15.5px;margin:0 0 6px;letter-spacing:-.01em}
+  .req-body{font-size:13.5px;color:#374151;margin:0 0 10px;white-space:pre-line}
+  .meta-row{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .sched{color:var(--pri);font-weight:600}
+  .gate{display:flex;gap:8px;margin-top:10px}
+  .btn-ok,.btn-bad{padding:7px 12px;border-radius:9px;border:0;font-size:12.5px;font-weight:700;cursor:pointer}
+  .btn-ok{background:var(--ok);color:#fff}
+  .btn-bad{background:var(--bad-bg);color:var(--bad);border:1px solid #fecaca}
+  .comments{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+  .c-item{background:#f9fafb;border:1px solid #eef0f3;border-radius:10px;padding:9px 11px}
+  .c-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;margin-bottom:4px}
+  .chip{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;background:#e5e7eb;color:#374151}
+  .chip.ok{background:var(--ok-bg);color:var(--ok)}
+  .chip.bad{background:var(--bad-bg);color:var(--bad)}
+  .time{margin-left:auto;font-size:11px;color:var(--muted)}
+  .c-body{font-size:13px;color:#1f2937;white-space:pre-line}
+  .empty-c{font-size:12px;color:var(--muted);padding:4px 0}
+  .c-form{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:13px;font-family:inherit;background:#fff}
+  .btn-sub{align-self:flex-end;padding:7px 14px;border:0;border-radius:9px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
+  .btn-pri{width:100%;margin-top:12px;padding:12px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+  details.card summary{font-size:13.5px;font-weight:700;cursor:pointer}
+  .audit{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px;font-size:12px}
+  .a-time{color:var(--muted);margin-right:4px}
+  .a-actor{font-weight:700}
+  .a-act{color:var(--pri);font-weight:600;margin:0 4px}
+  pre{background:#111827;color:#f9fafb;padding:10px;border-radius:10px;font-size:11.5px;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+  @media (max-width:420px){.agents{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const API = "https://fpczzpitlpjeqaldpdcq.supabase.co/functions/v1/ai-room";
+const STORAGE_KEY = "axion_ai_room_token";
+let state = null;
+let currentFilter = "all";
+let flashMsg = "";
+
+function getToken() {
+  const u = new URL(location.href);
+  const q = u.searchParams.get("k");
+  if (q) {
+    localStorage.setItem(STORAGE_KEY, q.trim());
+    u.searchParams.delete("k");
+    history.replaceState(null, "", u.toString());
+    return q.trim();
+  }
+  return localStorage.getItem(STORAGE_KEY) || "";
+}
+
+function esc(s) {
+  return String(s ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function fmtTime(iso) {
+  try {
+    return new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hour12: false
+    }).format(new Date(iso));
+  } catch { return iso; }
+}
+
+async function apiGet(tok) {
+  const res = await fetch(API + "?format=json", {
+    headers: { "X-AI-Token": tok, "Accept": "application/json" }
+  });
+  return { status: res.status, data: await res.json() };
+}
+
+async function apiPost(body) {
+  const tok = getToken();
+  const res = await fetch(API + "?format=json", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "X-AI-Token": tok
+    },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok || !data.ok) {
+    alert(data.error || "요청 처리에 실패했습니다.");
+    return;
+  }
+  state = data;
+  flashMsg = data.flash || "";
+  render();
+}
+
+function renderLogin(errMsg = "") {
+  document.getElementById("app").innerHTML = `
+    <div class="login-wrap">
+      <form class="login-box" onsubmit="handleLogin(event)">
+        <span class="badge">BYOAI WORKROOM</span>
+        <h1 style="font-size:20px;margin:0 0 8px">AXion AI 사역팀 회의실</h1>
+        <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px">발급된 접속 토큰을 입력하면 작업 보드·교차 검수·승인 게이트가 열립니다.</p>
+        <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">접속 토큰</label>
+        <input id="tok-in" type="password" placeholder="adm_... 또는 agt_..." required autocomplete="off" />
+        <button class="btn-pri" type="submit">회의실 들어가기</button>
+        ${errMsg ? `<div class="err">${esc(errMsg)}</div>` : ""}
+      </form>
+    </div>`;
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const tok = document.getElementById("tok-in").value.trim();
+  if (!tok) return;
+  const r = await apiGet(tok);
+  if (r.status !== 200 || !r.data.ok) {
+    renderLogin("유효하지 않거나 비활성화된 토큰입니다.");
+    return;
+  }
+  localStorage.setItem(STORAGE_KEY, tok);
+  state = r.data;
+  flashMsg = "";
+  render();
+}
+
+function logout() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = null;
+  renderLogin();
+}
+
+function render() {
+  if (!state) return;
+  const isAdmin = state.auth.role === "admin";
+  const agentMap = new Map(state.agents.map(a => [a.id, a]));
+  const comMap = new Map();
+  for (const c of state.comments) {
+    const arr = comMap.get(c.request_id) || [];
+    arr.push(c);
+    comMap.set(c.request_id, arr);
+  }
+  const modeLabel = { request: "요청", meeting: "회의", loop: "반복루프" };
+  const statusLabel = { pending: "대기", in_progress: "진행 중", review: "검수·승인 대기", done: "완료" };
+  const kindLabel = { comment: "의견", draft: "초안", review: "검수" };
+
+  const filtered = state.requests.filter(r => {
+    if (currentFilter === "active") return r.status === "pending" || r.status === "in_progress";
+    if (currentFilter === "review") return r.status === "review";
+    if (currentFilter === "done") return r.status === "done";
+    return true;
+  });
+
+  const agentOpts = state.agents.map(a => `<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.badge)})</option>`).join("");
+
+  const cardsHtml = filtered.map(r => {
+    const owner = agentMap.get(r.owner);
+    const checker = agentMap.get(r.checker);
+    const coms = comMap.get(r.id) || [];
+    const turnName = r.current_turn === "user" ? "실장님" : (agentMap.get(r.current_turn)?.name || r.current_turn);
+
+    const comHtml = coms.map(c => {
+      const aName = c.author === "user" ? "실장님" : (agentMap.get(c.author)?.name || c.author);
+      const ab = c.approval_status === "approved" ? `<span class="chip ok">승인됨</span>` :
+                 c.approval_status === "rejected" ? `<span class="chip bad">수정 반려</span>` : "";
+      return `<div class="c-item">
+        <div class="c-head"><strong>${esc(aName)}</strong><span class="chip">${esc(kindLabel[c.kind] || c.kind)}</span>${ab}<span class="time">${esc(fmtTime(c.created_at))}</span></div>
+        <div class="c-body">${esc(c.content)}</div>
+      </div>`;
+    }).join("");
+
+    const gateHtml = isAdmin && r.status !== "done" ? `
+      <div class="gate">
+        <button class="btn-ok" type="button" onclick="apiPost({action:'approve',request_id:${r.id}})">승인 완료</button>
+        <button class="btn-bad" type="button" onclick="apiPost({action:'reject',request_id:${r.id}})">수정 반려</button>
+      </div>` : "";
+
+    return `<article class="card">
+      <div class="req-top">
+        <span class="mode">${esc(modeLabel[r.mode] || r.mode)}</span>
+        <span class="st st-${esc(r.status)}">${esc(statusLabel[r.status] || r.status)}</span>
+        <span class="turn">차례: <b>${esc(turnName)}</b></span>
+      </div>
+      <h3>#${r.id} ${esc(r.title)}</h3>
+      <p class="req-body">${esc(r.body)}</p>
+      <div class="meta-row">
+        <span>담당: <b>${esc(owner?.name || r.owner)}</b></span>
+        <span>검수: <b>${esc(checker?.name || r.checker)}</b></span>
+        ${r.schedule_note ? `<span class="sched">⏰ ${esc(r.schedule_note)}</span>` : ""}
+      </div>
+      ${gateHtml}
+      <div class="comments">${comHtml || `<div class="empty-c">아직 기록된 의견이 없습니다.</div>`}</div>
+      <form class="c-form" onsubmit="submitComment(event, ${r.id})">
+        <div class="row2">
+          <select name="author">${isAdmin ? `<option value="user">실장님</option>` : ""}${agentOpts}</select>
+          <select name="kind"><option value="comment">의견</option><option value="draft">초안 제출</option><option value="review">교차 검수</option></select>
+        </div>
+        <textarea name="content" rows="2" placeholder="초안, 검수 의견, 또는 피드백을 적으세요..." required></textarea>
+        <button class="btn-sub" type="submit">기록 남기기</button>
+      </form>
+    </article>`;
+  }).join("");
+
+  document.getElementById("app").innerHTML = `
+  <div class="wrap">
+    <header>
+      <div class="h-top">
+        <h1 class="h-title">AXion AI 사역팀 회의실</h1>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="role-b ${isAdmin ? "" : "agent"}">${esc(state.auth.label)} · ${isAdmin ? "관리자" : "팀원"}</span>
+          <button class="btn-out" type="button" onclick="logout()">로그아웃</button>
+        </div>
+      </div>
+      <p class="h-sub">작업 카드 · 교차 검수 · 관리자 승인 게이트 · 감사 기록 (Supabase 실서버)</p>
+      <div class="agents">${state.agents.map(a => `<div class="ag-chip"><span class="ag-b">${esc(a.badge)}</span><div><div class="ag-n">${esc(a.name)}</div><div class="ag-r">${esc(a.role)}</div></div></div>`).join("")}</div>
+    </header>
+    ${flashMsg ? `<div class="flash">${esc(flashMsg)}</div>` : ""}
+    <div class="bar">
+      <div class="tabs">
+        <button class="tab ${currentFilter==="all"?"on":""}" onclick="setFilter('all')">전체 (${state.requests.length})</button>
+        <button class="tab ${currentFilter==="active"?"on":""}" onclick="setFilter('active')">대기·진행</button>
+        <button class="tab ${currentFilter==="review"?"on":""}" onclick="setFilter('review')">승인 대기</button>
+        <button class="tab ${currentFilter==="done"?"on":""}" onclick="setFilter('done')">완료</button>
+      </div>
+      <button class="btn-new" onclick="document.getElementById('new-box').classList.toggle('open')">+ 새 작업</button>
+    </div>
+    <form id="new-box" class="card new-box" onsubmit="submitCreate(event)">
+      <h3 style="margin-bottom:10px">새 작업 만들기</h3>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="row2">
+          <select name="mode"><option value="request">요청</option><option value="meeting">회의</option><option value="loop">반복루프</option></select>
+          <input name="schedule_note" placeholder="반복 주기 (선택, 예: 매주 토 18:00)" />
+        </div>
+        <input name="title" placeholder="작업 제목" required />
+        <textarea name="body" rows="3" placeholder="목적, 제약, 필요한 산출물을 적으세요..." required></textarea>
+        <div class="row2">
+          <select name="owner">${agentOpts}</select>
+          <select name="checker"><option value="muse">검수: 뮤즈 (ㅁ)</option><option value="pickle">검수: 피클 (ㅍ)</option><option value="claude">검수: 클로드 (ㅋ)</option><option value="vooy">검수: 부이 (ㅂ)</option></select>
+        </div>
+        <button class="btn-sub" type="submit">작업 등록하기</button>
+      </div>
+    </form>
+    <section>${cardsHtml || `<div class="card" style="color:var(--muted);font-size:13px">해당 상태의 작업이 없습니다.</div>`}</section>
+    <details class="card">
+      <summary>감사 기록 (최근 ${state.audit_logs.length}건)</summary>
+      <ul class="audit">${state.audit_logs.map(l => `<li><span class="a-time">${esc(fmtTime(l.created_at))}</span><span class="a-actor">${esc(l.actor)}</span><span class="a-act">[${esc(l.action)}]</span><span>${esc(l.detail)}</span></li>`).join("")}</ul>
+    </details>
+    <details class="card">
+      <summary>AI 팀원 연동 API 안내</summary>
+      <pre>GET ${API}?format=json
+Header: X-AI-Token: &lt;토큰&gt;
+
+POST ${API}
+Header: X-AI-Token: &lt;토큰&gt;
+Body: {"action":"add_comment","request_id":1,"author":"vooy","kind":"comment","content":"..."}</pre>
+    </details>
+  </div>`;
+}
+
+function setFilter(f) { currentFilter = f; render(); }
+
+function submitComment(e, id) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  apiPost({
+    action: "add_comment",
+    request_id: id,
+    author: fd.get("author"),
+    kind: fd.get("kind"),
+    content: fd.get("content")
+  });
+}
+
+function submitCreate(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  apiPost({
+    action: "create_request",
+    mode: fd.get("mode"),
+    schedule_note: fd.get("schedule_note"),
+    title: fd.get("title"),
+    body: fd.get("body"),
+    owner: fd.get("owner"),
+    checker: fd.get("checker")
+  });
+}
+
+(async () => {
+  const tok = getToken();
+  if (!tok) { renderLogin(); return; }
+  const r = await apiGet(tok);
+  if (r.status === 200 && r.data.ok) {
+    state = r.data;
+    render();
+  } else {
+    localStorage.removeItem(STORAGE_KEY);
+    renderLogin("토큰이 만료되었거나 유효하지 않습니다.");
+  }
+})();
+</script>
+</body>
+</html>
