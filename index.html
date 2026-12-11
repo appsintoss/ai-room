@@ -183,7 +183,7 @@ function logout() {
 
 function render() {
   if (!state) return;
-  const isAdmin = state.auth.role === "admin";
+  const isAdmin = state.auth?.role === "admin";
   const agentMap = new Map(state.agents.map(a => [a.id, a]));
   const comMap = new Map();
   for (const c of state.comments) {
@@ -352,10 +352,12 @@ function submitComment(e, id) {
   });
 }
 
-function submitCreate(e) {
+async function submitCreate(e) {
   e.preventDefault();
   const fd = new FormData(e.target);
-  apiPost({
+  const btn = e.target.querySelector(".btn-sub");
+  if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = "등록 중…"; }
+  await apiPost({
     action: "create_request",
     mode: fd.get("mode"),
     schedule_note: fd.get("schedule_note"),
@@ -365,6 +367,7 @@ function submitCreate(e) {
     checker: fd.get("checker"),
     target_agents: fd.get("target_agents") || ""
   });
+  if (btn) { btn.disabled = false; btn.textContent = "등록하기"; }
 }
 
 (async () => {
