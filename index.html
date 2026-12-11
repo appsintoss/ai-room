@@ -291,11 +291,12 @@ function render() {
         <input class="f-big" name="title" placeholder="제목 — 한 줄로" required />
         <textarea name="body" rows="3" placeholder="무엇을 정할지 두어 줄만 적으세요" required></textarea>
         <div id="f-meeting-wrap">
-          <div class="seg" style="grid-template-columns:repeat(4,1fr)">
+          <div class="seg" style="grid-template-columns:repeat(5,1fr)">
+            <button type="button" class="seg-b meet-q" data-min="0" onclick="setMeet(this)">지금</button>
             <button type="button" class="seg-b meet-q on" data-min="30" onclick="setMeet(this)">30분 뒤</button>
-            <button type="button" class="seg-b meet-q" data-min="60" onclick="setMeet(this)">1시간 뒤</button>
-            <button type="button" class="seg-b meet-q" data-min="120" onclick="setMeet(this)">2시간 뒤</button>
-            <button type="button" class="seg-b meet-q" data-min="180" onclick="setMeet(this)">3시간 뒤</button>
+            <button type="button" class="seg-b meet-q" data-min="60" onclick="setMeet(this)">1시간</button>
+            <button type="button" class="seg-b meet-q" data-min="120" onclick="setMeet(this)">2시간</button>
+            <button type="button" class="seg-b meet-q" data-min="180" onclick="setMeet(this)">3시간</button>
           </div>
           <div class="f-help" id="f-meeting-label" style="margin-top:6px"></div>
           <details style="margin-top:6px">
@@ -372,9 +373,12 @@ function pickMode(btn) {
   if (when) when.style.display = m === "meeting" ? "none" : "";
 }
 function setMeet(btn) {
-  const min = Number(btn.dataset.min) || 30;
+  const min = Number(btn.dataset.min) || 0;
   const el = document.getElementById("f-meeting");
-  if (el) el.value = localInput(roundTo5(nowPlus(min)));
+  if (el) {
+    el.value = localInput(min === 0 ? new Date() : roundTo5(nowPlus(min)));
+    el.min = localInput(new Date(Date.now() - 60000));
+  }
   document.querySelectorAll(".meet-q").forEach(b => b.classList.toggle("on", b === btn));
   syncMeetLabel();
 }
@@ -410,8 +414,9 @@ async function submitCreate(e) {
     const at = String(fd.get("meeting_at") || "");
     if (!at) { alert("회의 시각을 골라 주세요."); return; }
     const picked = new Date(at);
-    if (picked.getTime() < Date.now() + 29 * 60000) { alert("회의는 지금부터 30분 뒤 이후로 잡아 주세요."); return; }
-    scheduleNote = `회의: ${at.replace("T", " ")}`;
+    const isNow = (document.querySelector(".meet-q.on") || {}).dataset?.min === "0";
+    if (!isNow && picked.getTime() < Date.now() + 29 * 60000) { alert("회의는 지금부터 30분 뒤 이후로 잡아 주세요. (바로 시작하려면 `지금`)"); return; }
+    scheduleNote = isNow ? `회의: 즉시 시작 (${at.replace("T", " ")})` : `회의: ${at.replace("T", " ")}`;
   }
   const btn = e.target.querySelector(".btn-sub");
   if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = "등록 중…"; }
