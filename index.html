@@ -242,7 +242,7 @@ function render() {
         <span>검수: <b>${esc(checker?.name || r.checker)}</b></span>
         ${r.schedule_note ? `<span class="sched">⏰ ${esc(r.schedule_note)}</span>` : ""}
         ${r.meeting_end ? `<span class="sched">${new Date(r.meeting_end) > new Date() ? "🔴 회의 중" : "⚪ 회의 종료"}</span>` : ""}
-        ${r.chair && r.mode === "meeting" ? `<span class="sched">🪑 진행: ${esc(({muse:"뮤즈",pickle:"피클",claude:"클로드",user:"실장님"})[r.chair] || r.chair)}</span>` : ""}
+        ${r.chair && r.mode === "meeting" ? `<span class="sched">🪑 진행: ${esc(({builtin:"빌트인 AI",muse:"뮤즈",pickle:"피클",claude:"클로드",user:"실장님"})[r.chair] || r.chair)}</span>` : ""}
       </div>
       ${gateHtml}
       <div class="comments">${comHtml || `<div class="empty-c">아직 기록된 의견이 없습니다.</div>`}</div>
@@ -311,7 +311,8 @@ function render() {
           <div class="f-help" id="f-dur-label" style="margin-top:6px"></div>
           <div class="f-help" style="margin-top:8px">진행자 — 회의를 끌고 갈 사람 (미리 정해 둡니다)</div>
           <select name="chair" style="width:100%;margin-top:4px">
-            <option value="pickle">진행: 피클 (5분 — 지금 살아 있음)</option>
+            <option value="builtin">진행: 빌트인 AI (즉시 — Gemini, 계정 불필요)</option>
+            <option value="pickle">진행: 피클 (5분)</option>
             <option value="muse">진행: 뮤즈 (1분 — 크레딧 켜야 함)</option>
             <option value="user">진행: 실장님 본인</option>
             <option value="claude">진행: 클로드 (켜 둘 때)</option>
@@ -487,7 +488,7 @@ async function submitCreate(e) {
     duration_min: durationMin,
     meeting_start: meetingStart,
     meeting_end: meetingEnd,
-    chair: fd.get("chair") || "pickle"
+    chair: fd.get("chair") || "builtin"
   });
   if (btn) { btn.disabled = false; btn.textContent = "등록하기"; }
 }
