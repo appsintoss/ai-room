@@ -3,10 +3,6 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="theme-color" content="#1d4ed8" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-<link rel="manifest" href="manifest.webmanifest" />
 <title>AXion AI 사역팀 회의실</title>
 <style>
   :root{--bg:#f5f6f8;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--pri:#1d4ed8;--pri-bg:#eff6ff;--ok:#15803d;--ok-bg:#f0fdf4;--warn:#b45309;--warn-bg:#fffbeb;--bad:#b91c1c;--bad-bg:#fef2f2}
@@ -67,6 +63,11 @@
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
   input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:13px;font-family:inherit;background:#fff}
   .btn-sub{align-self:flex-end;padding:7px 14px;border:0;border-radius:9px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
+  .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .seg-b{border:1px solid var(--line);background:var(--card);color:#374151;padding:9px 4px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .seg-b.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+  .f-big{font-size:16px;padding:11px 12px}
+  .f-help{font-size:11.5px;color:var(--muted);margin-top:-2px}
   .btn-pri{width:100%;margin-top:12px;padding:12px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
   details.card summary{font-size:13.5px;font-weight:700;cursor:pointer}
   .audit{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px;font-size:12px}
@@ -120,9 +121,7 @@ async function apiGet(tok) {
   const res = await fetch(API + "?format=json", {
     headers: { "X-AI-Token": tok, "Accept": "application/json" }
   });
-  let data = {};
-  try { data = await res.json(); } catch {}
-  return { status: res.status, data };
+  return { status: res.status, data: await res.json() };
 }
 
 async function apiPost(body) {
@@ -154,7 +153,7 @@ function renderLogin(errMsg = "") {
         <h1 style="font-size:20px;margin:0 0 8px">AXion AI 사역팀 회의실</h1>
         <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px">발급된 접속 토큰을 입력하면 작업 보드·교차 검수·승인 게이트가 열립니다.</p>
         <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">접속 토큰</label>
-        <input id="tok-in" type="password" placeholder="발급된 토큰 전체를 붙여넣기" required autocomplete="off" />
+        <input id="tok-in" type="password" placeholder="adm_... 또는 agt_..." required autocomplete="off" />
         <button class="btn-pri" type="submit">회의실 들어가기</button>
         ${errMsg ? `<div class="err">${esc(errMsg)}</div>` : ""}
       </form>
@@ -163,31 +162,17 @@ function renderLogin(errMsg = "") {
 
 async function handleLogin(e) {
   e.preventDefault();
-  const raw = document.getElementById("tok-in").value;
-  const tok = raw.replace(/\s+/g, "");
-  if (!tok) {
-    renderLogin("토큰을 입력해 주세요.");
+  const tok = document.getElementById("tok-in").value.trim();
+  if (!tok) return;
+  const r = await apiGet(tok);
+  if (r.status !== 200 || !r.data.ok) {
+    renderLogin("유효하지 않거나 비활성화된 토큰입니다.");
     return;
   }
-  if (/[^\x21-\x7E]/.test(tok)) {
-    renderLogin("토큰에 영문·숫자 외의 문자가 섞여 있습니다. 토큰 값만 다시 복사해 주세요.");
-    return;
-  }
-  const btn = e.target.querySelector("button[type=submit]");
-  if (btn) { btn.disabled = true; btn.textContent = "확인 중..."; }
-  try {
-    const r = await apiGet(tok);
-    if (r.status !== 200 || !r.data.ok) {
-      renderLogin("유효하지 않거나 비활성화된 토큰입니다.");
-      return;
-    }
-    try { localStorage.setItem(STORAGE_KEY, tok); } catch {}
-    state = r.data;
-    flashMsg = "";
-    render();
-  } catch (err) {
-    renderLogin("연결에 실패했습니다. 잠시 후 다시 눌러 주세요. (" + (err?.message || "network") + ")");
-  }
+  localStorage.setItem(STORAGE_KEY, tok);
+  state = r.data;
+  flashMsg = "";
+  render();
 }
 
 function logout() {
@@ -250,7 +235,6 @@ function render() {
       <h3>#${r.id} ${esc(r.title)}</h3>
       <p class="req-body">${esc(r.body)}</p>
       <div class="meta-row">
-        <span>갱신: <b>${esc(fmtTime(r.updated_at))}</b></span>
         <span>담당: <b>${esc(owner?.name || r.owner)}</b></span>
         <span>검수: <b>${esc(checker?.name || r.checker)}</b></span>
         ${r.schedule_note ? `<span class="sched">⏰ ${esc(r.schedule_note)}</span>` : ""}
@@ -293,18 +277,24 @@ function render() {
     </div>
     <form id="new-box" class="card new-box" onsubmit="submitCreate(event)">
       <h3 style="margin-bottom:10px">새 작업 만들기</h3>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div class="row2">
-          <select name="mode"><option value="request">요청</option><option value="meeting">회의</option><option value="loop">반복루프</option></select>
-          <input name="schedule_note" placeholder="반복 주기 (선택, 예: 매주 토 18:00)" />
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <input type="hidden" name="mode" id="f-mode" value="meeting" />
+        <div class="seg">
+          <button type="button" class="seg-b on" data-mode="meeting" onclick="pickMode(this)">회의 소집</button>
+          <button type="button" class="seg-b" data-mode="request" onclick="pickMode(this)">작업 요청</button>
+          <button type="button" class="seg-b" data-mode="loop" onclick="pickMode(this)">반복 작업</button>
         </div>
-        <input name="title" placeholder="작업 제목" required />
-        <textarea name="body" rows="3" placeholder="목적, 제약, 필요한 산출물을 적으세요..." required></textarea>
-        <div class="row2">
-          <select name="owner">${agentOpts}</select>
-          <select name="checker"><option value="muse">검수: 뮤즈 (ㅁ)</option><option value="pickle">검수: 피클 (ㅍ)</option><option value="claude">검수: 클로드 (ㅋ)</option><option value="vooy">검수: 부이 (ㅂ)</option></select>
-        </div>
-        <button class="btn-sub" type="submit">작업 등록하기</button>
+        <input class="f-big" name="title" placeholder="제목 — 한 줄로" required />
+        <textarea name="body" rows="3" placeholder="무엇을 정할지 두어 줄만 적으세요" required></textarea>
+        <input name="schedule_note" id="f-when" placeholder="회의 시각 (선택, 예: 오늘 16:30)" />
+        <details>
+          <summary style="font-size:12px;color:var(--muted);cursor:pointer">고급 설정 — 담당·검수 (기본: 피클·뮤즈)</summary>
+          <div class="row2" style="margin-top:8px">
+            <select name="owner">${agentOpts}</select>
+            <select name="checker"><option value="muse">검수: 뮤즈 (ㅁ)</option><option value="pickle">검수: 피클 (ㅍ)</option><option value="claude">검수: 클로드 (ㅋ)</option><option value="vooy">검수: 부이 (ㅂ)</option></select>
+          </div>
+        </details>
+        <button class="btn-sub" type="submit">등록하기</button>
       </div>
     </form>
     <section>${cardsHtml || `<div class="card" style="color:var(--muted);font-size:13px">해당 상태의 작업이 없습니다.</div>`}</section>
@@ -325,6 +315,20 @@ Body: {"action":"add_comment","request_id":1,"author":"vooy","kind":"comment","c
 }
 
 function setFilter(f) { currentFilter = f; render(); }
+
+const WHEN_PLACEHOLDER = {
+  meeting: "회의 시각 (선택, 예: 오늘 16:30)",
+  request: "마감 시각 (선택, 예: 내일 오전)",
+  loop: "반복 주기 (예: 매주 토 18:00)"
+};
+function pickMode(btn) {
+  document.querySelectorAll(".seg-b").forEach(b => b.classList.toggle("on", b === btn));
+  const m = btn.dataset.mode;
+  const hid = document.getElementById("f-mode");
+  const when = document.getElementById("f-when");
+  if (hid) hid.value = m;
+  if (when) when.placeholder = WHEN_PLACEHOLDER[m] || "시각 (선택)";
+}
 
 function submitComment(e, id) {
   e.preventDefault();
