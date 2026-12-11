@@ -241,6 +241,7 @@ function render() {
         <span>담당: <b>${esc(owner?.name || r.owner)}</b></span>
         <span>검수: <b>${esc(checker?.name || r.checker)}</b></span>
         ${r.schedule_note ? `<span class="sched">⏰ ${esc(r.schedule_note)}</span>` : ""}
+        ${r.meeting_end ? `<span class="sched">${new Date(r.meeting_end) > new Date() ? "🔴 회의 중" : "⚪ 회의 종료"}</span>` : ""}
       </div>
       ${gateHtml}
       <div class="comments">${comHtml || `<div class="empty-c">아직 기록된 의견이 없습니다.</div>`}</div>
@@ -299,6 +300,14 @@ function render() {
             <button type="button" class="seg-b meet-q" data-min="180" onclick="setMeet(this)">3시간</button>
           </div>
           <div class="f-help" id="f-meeting-label" style="margin-top:6px"></div>
+          <div class="f-help" style="margin-top:6px">회의 길이</div>
+          <div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:4px">
+            <button type="button" class="seg-b dur-q on" data-dur="30" onclick="setDur(this)">30분</button>
+            <button type="button" class="seg-b dur-q" data-dur="60" onclick="setDur(this)">1시간</button>
+            <button type="button" class="seg-b dur-q" data-dur="90" onclick="setDur(this)">1시간 30분</button>
+            <button type="button" class="seg-b dur-q" data-dur="120" onclick="setDur(this)">2시간</button>
+          </div>
+          <div class="f-help" id="f-dur-label" style="margin-top:6px"></div>
           <details style="margin-top:6px">
             <summary style="font-size:12px;color:var(--muted);cursor:pointer">직접 고르기 (달력)</summary>
             <input type="datetime-local" name="meeting_at" id="f-meeting" min="${localInput(nowPlus(30))}" value="${localInput(roundTo5(nowPlus(30)))}" onchange="syncMeetLabel()" style="margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;width:100%" />
@@ -375,8 +384,7 @@ function pickMode(btn) {
   if (m !== "meeting") { applyNowTarget(false); updateMeetHint(-1); }
   else { const on = document.querySelector(".meet-q.on"); updateMeetHint(on ? Number(on.dataset.min) : 30); }
 }
-function setMeet(btn) {
-  const min = Number(btn.dataset.min) || 0;
+function setMeet(btn) {  const min = Number(btn.dataset.min) || 0;
   const el = document.getElementById("f-meeting");
   if (el) {
     el.value = localInput(min === 0 ? new Date() : roundTo5(nowPlus(min)));
@@ -406,15 +414,25 @@ function updateMeetHint(min) {
     hint.style.display = "none";
   }
 }
+function setDur(btn) {
+  document.querySelectorAll(".dur-q").forEach(b => b.classList.toggle("on", b === btn));
+  syncMeetLabel();
+}
 function syncMeetLabel() {
   const el = document.getElementById("f-meeting");
   const lab = document.getElementById("f-meeting-label");
+  const durLab = document.getElementById("f-dur-label");
   if (!el || !lab) return;
   if (!el.value) { lab.textContent = "회의 시각: 아직 안 정함"; return; }
   const d = new Date(el.value);
   const days = ["일", "월", "화", "수", "목", "금", "토"];
   const p = n => String(n).padStart(2, "0");
   lab.textContent = `회의 시각: ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]}) ${p(d.getHours())}:${p(d.getMinutes())}`;
+  if (durLab) {
+    const dur = Number((document.querySelector(".dur-q.on") || {}).dataset?.dur || 30);
+    const end = new Date(d.getTime() + dur * 60000);
+    durLab.innerHTML = `<b>${p(end.getHours())}:${p(end.getMinutes())} 종료</b> · 그 뒤엔 아무도 답하지 않습니다`;
+  }
 }
 
 function submitComment(e, id) {
@@ -434,13 +452,18 @@ async function submitCreate(e) {
   const fd = new FormData(e.target);
   const mode = fd.get("mode");
   let scheduleNote = String(fd.get("schedule_note") || "").trim();
+  let meetingStart = null, meetingEnd = null, durationMin = null;
   if (mode === "meeting") {
     const at = String(fd.get("meeting_at") || "");
     if (!at) { alert("회의 시각을 골라 주세요."); return; }
     const picked = new Date(at);
     const isNow = (document.querySelector(".meet-q.on") || {}).dataset?.min === "0";
     if (!isNow && picked.getTime() < Date.now() + 29 * 60000) { alert("회의는 지금부터 30분 뒤 이후로 잡아 주세요. (바로 시작하려면 `지금`)"); return; }
-    scheduleNote = isNow ? `회의: 즉시 시작 (${at.replace("T", " ")})` : `회의: ${at.replace("T", " ")}`;
+    durationMin = Number((document.querySelector(".dur-q.on") || {}).dataset?.dur || 30);
+    meetingStart = picked.toISOString();
+    meetingEnd = new Date(picked.getTime() + durationMin * 60000).toISOString();
+    const hhmm = s => String(new Date(s).getHours()).padStart(2, "0") + ":" + String(new Date(s).getMinutes()).padStart(2, "0");
+    scheduleNote = (isNow ? `회의: 즉시 시작 (${hhmm(meetingStart)})` : `회의: ${hhmm(meetingStart)}`) + `~${hhmm(meetingEnd)} (${durationMin}분)`;
   }
   const btn = e.target.querySelector(".btn-sub");
   if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = "등록 중…"; }
@@ -452,7 +475,10 @@ async function submitCreate(e) {
     body: fd.get("body"),
     owner: fd.get("owner"),
     checker: fd.get("checker"),
-    target_agents: fd.get("target_agents") || ""
+    target_agents: fd.get("target_agents") || "",
+    duration_min: durationMin,
+    meeting_start: meetingStart,
+    meeting_end: meetingEnd
   });
   if (btn) { btn.disabled = false; btn.textContent = "등록하기"; }
 }
