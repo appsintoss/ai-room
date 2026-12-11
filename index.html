@@ -192,13 +192,14 @@ function render() {
     comMap.set(c.request_id, arr);
   }
   const modeLabel = { request: "요청", meeting: "회의", loop: "반복루프" };
-  const statusLabel = { pending: "대기", in_progress: "진행 중", review: "검수·승인 대기", done: "완료" };
+  const statusLabel = { pending: "대기", in_progress: "진행 중", review: "검수·승인 대기", done: "완료", canceled: "취소됨" };
   const kindLabel = { comment: "의견", draft: "초안", review: "검수" };
 
   const filtered = state.requests.filter(r => {
     if (currentFilter === "active") return r.status === "pending" || r.status === "in_progress";
     if (currentFilter === "review") return r.status === "review";
     if (currentFilter === "done") return r.status === "done";
+    if (currentFilter === "canceled") return r.status === "canceled";
     return true;
   });
 
@@ -224,6 +225,7 @@ function render() {
       <div class="gate">
         <button class="btn-ok" type="button" onclick="apiPost({action:'approve',request_id:${r.id}})">승인 완료</button>
         <button class="btn-bad" type="button" onclick="apiPost({action:'reject',request_id:${r.id}})">수정 반려</button>
+        <button class="btn-bad" type="button" onclick="cancelRequest(${r.id})">취소</button>
       </div>` : "";
 
     return `<article class="card">
@@ -273,6 +275,7 @@ function render() {
         <button class="tab ${currentFilter==="active"?"on":""}" onclick="setFilter('active')">대기·진행</button>
         <button class="tab ${currentFilter==="review"?"on":""}" onclick="setFilter('review')">승인 대기</button>
         <button class="tab ${currentFilter==="done"?"on":""}" onclick="setFilter('done')">완료</button>
+        <button class="tab ${currentFilter==="canceled"?"on":""}" onclick="setFilter('canceled')">취소</button>
       </div>
       <button class="btn-new" onclick="document.getElementById('new-box').classList.toggle('open')">+ 새 작업</button>
     </div>
@@ -336,6 +339,14 @@ Body: {"action":"add_comment","request_id":1,"author":"vooy","kind":"comment","c
     </details>
   </div>`;
   if (document.getElementById("f-meeting")) syncMeetLabel();
+}
+
+function setFilter(f) { currentFilter = f; render(); }
+
+function cancelRequest(id) {
+  const reason = prompt("취소 이유를 한 줄로 적어 주세요. (비워도 됩니다)");
+  if (reason === null) return;
+  apiPost({ action: "cancel_request", request_id: id, reason });
 }
 
 const WHEN_PLACEHOLDER = {
