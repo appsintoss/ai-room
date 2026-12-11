@@ -287,7 +287,19 @@ function render() {
         </div>
         <input class="f-big" name="title" placeholder="제목 — 한 줄로" required />
         <textarea name="body" rows="3" placeholder="무엇을 정할지 두어 줄만 적으세요" required></textarea>
-        <input type="datetime-local" name="meeting_at" id="f-meeting" min="${localInput(nowPlus(30))}" value="${localInput(roundTo5(nowPlus(30)))}" style="padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px" />
+        <div id="f-meeting-wrap">
+          <div class="seg" style="grid-template-columns:repeat(4,1fr)">
+            <button type="button" class="seg-b meet-q" data-min="30" onclick="setMeet(this)">30분 뒤</button>
+            <button type="button" class="seg-b meet-q" data-min="60" onclick="setMeet(this)">1시간 뒤</button>
+            <button type="button" class="seg-b meet-q" data-min="120" onclick="setMeet(this)">2시간 뒤</button>
+            <button type="button" class="seg-b meet-q" data-min="180" onclick="setMeet(this)">3시간 뒤</button>
+          </div>
+          <div class="f-help" id="f-meeting-label" style="margin-top:6px"></div>
+          <details style="margin-top:6px">
+            <summary style="font-size:12px;color:var(--muted);cursor:pointer">직접 고르기 (달력)</summary>
+            <input type="datetime-local" name="meeting_at" id="f-meeting" min="${localInput(nowPlus(30))}" value="${localInput(roundTo5(nowPlus(30)))}" onchange="syncMeetLabel()" style="margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;width:100%" />
+          </details>
+        </div>
         <input name="schedule_note" id="f-when" style="display:none" placeholder="반복 주기 (예: 매주 토 18:00)" />
         <details>
           <summary style="font-size:12px;color:var(--muted);cursor:pointer">고급 설정 — 담당·검수·대상 (기본: 피클·뮤즈·전체)</summary>
@@ -323,9 +335,8 @@ Header: X-AI-Token: &lt;토큰&gt;
 Body: {"action":"add_comment","request_id":1,"author":"vooy","kind":"comment","content":"..."}</pre>
     </details>
   </div>`;
+  if (document.getElementById("f-meeting")) syncMeetLabel();
 }
-
-function setFilter(f) { currentFilter = f; render(); }
 
 const WHEN_PLACEHOLDER = {
   meeting: "회의 시각 — 달력에서 고르세요 (지금부터 30분 뒤부터)",
@@ -343,11 +354,28 @@ function pickMode(btn) {
   const m = btn.dataset.mode;
   const hid = document.getElementById("f-mode");
   const when = document.getElementById("f-when");
-  const meeting = document.getElementById("f-meeting");
+  const wrap = document.getElementById("f-meeting-wrap");
   if (hid) hid.value = m;
   if (when) when.placeholder = WHEN_PLACEHOLDER[m] || "시각 (선택)";
-  if (meeting) meeting.style.display = m === "meeting" ? "" : "none";
+  if (wrap) wrap.style.display = m === "meeting" ? "" : "none";
   if (when) when.style.display = m === "meeting" ? "none" : "";
+}
+function setMeet(btn) {
+  const min = Number(btn.dataset.min) || 30;
+  const el = document.getElementById("f-meeting");
+  if (el) el.value = localInput(roundTo5(nowPlus(min)));
+  document.querySelectorAll(".meet-q").forEach(b => b.classList.toggle("on", b === btn));
+  syncMeetLabel();
+}
+function syncMeetLabel() {
+  const el = document.getElementById("f-meeting");
+  const lab = document.getElementById("f-meeting-label");
+  if (!el || !lab) return;
+  if (!el.value) { lab.textContent = "회의 시각: 아직 안 정함"; return; }
+  const d = new Date(el.value);
+  const days = ["일", "월", "화", "수", "목", "금", "토"];
+  const p = n => String(n).padStart(2, "0");
+  lab.textContent = `회의 시각: ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]}) ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
 function submitComment(e, id) {
