@@ -319,7 +319,7 @@ function render() {
               <option value="claude">대상: 클로드만</option>
               <option value="muse">대상: 뮤즈만</option>
             </select>
-            <div class="f-help" id="f-now-hint" style="display:none;margin-top:4px">지금은 <b>클로드</b>만 바로 반응합니다 (켜 두셔야 합니다).</div>
+            <div class="f-help" id="f-meet-hint" style="display:none;margin-top:4px"></div>
           </div>
         </details>
         <button class="btn-sub" type="submit">등록하기</button>
@@ -372,7 +372,8 @@ function pickMode(btn) {
   if (when) when.placeholder = WHEN_PLACEHOLDER[m] || "시각 (선택)";
   if (wrap) wrap.style.display = m === "meeting" ? "" : "none";
   if (when) when.style.display = m === "meeting" ? "none" : "";
-  if (m !== "meeting") applyNowTarget(false);
+  if (m !== "meeting") { applyNowTarget(false); updateMeetHint(-1); }
+  else { const on = document.querySelector(".meet-q.on"); updateMeetHint(on ? Number(on.dataset.min) : 30); }
 }
 function setMeet(btn) {
   const min = Number(btn.dataset.min) || 0;
@@ -383,15 +384,27 @@ function setMeet(btn) {
   }
   document.querySelectorAll(".meet-q").forEach(b => b.classList.toggle("on", b === btn));
   applyNowTarget(min === 0);
+  updateMeetHint(min);
   syncMeetLabel();
 }
 function applyNowTarget(isNow) {
   const sel = document.getElementById("f-target");
-  const hint = document.getElementById("f-now-hint");
   if (!sel) return;
   Array.from(sel.options).forEach(o => { o.disabled = isNow && o.value !== "claude"; });
   if (isNow) sel.value = "claude";
-  if (hint) hint.style.display = isNow ? "" : "none";
+}
+function updateMeetHint(min) {
+  const hint = document.getElementById("f-meet-hint");
+  if (!hint) return;
+  if (min === 0) {
+    hint.innerHTML = "지금은 <b>클로드</b>만 바로 반응합니다 (켜 두셔야 합니다).";
+    hint.style.display = "";
+  } else if (min >= 30) {
+    hint.innerHTML = `이 시각 전에 <b>피클</b>(최대 5분)·<b>부이</b>(최대 15분)가 확인합니다. 뮤즈는 재워 둔 상태예요.`;
+    hint.style.display = "";
+  } else {
+    hint.style.display = "none";
+  }
 }
 function syncMeetLabel() {
   const el = document.getElementById("f-meeting");
