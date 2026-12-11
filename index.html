@@ -111,7 +111,7 @@ function esc(s) {
 function fmtTime(iso) {
   try {
     return new Intl.DateTimeFormat("ko-KR", {
-      timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit",
+      month: "2-digit", day: "2-digit",
       hour: "2-digit", minute: "2-digit", hour12: false
     }).format(new Date(iso));
   } catch { return iso; }
@@ -292,7 +292,7 @@ function render() {
         <textarea name="body" rows="3" placeholder="무엇을 정할지 두어 줄만 적으세요" required></textarea>
         <div id="f-meeting-wrap">
           <div class="seg" style="grid-template-columns:repeat(4,1fr)">
-            <button type="button" class="seg-b meet-q" data-min="30" onclick="setMeet(this)">30분 뒤</button>
+            <button type="button" class="seg-b meet-q on" data-min="30" onclick="setMeet(this)">30분 뒤</button>
             <button type="button" class="seg-b meet-q" data-min="60" onclick="setMeet(this)">1시간 뒤</button>
             <button type="button" class="seg-b meet-q" data-min="120" onclick="setMeet(this)">2시간 뒤</button>
             <button type="button" class="seg-b meet-q" data-min="180" onclick="setMeet(this)">3시간 뒤</button>
