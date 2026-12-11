@@ -230,6 +230,7 @@ function render() {
       <div class="req-top">
         <span class="mode">${esc(modeLabel[r.mode] || r.mode)}</span>
         <span class="st st-${esc(r.status)}">${esc(statusLabel[r.status] || r.status)}</span>
+        ${(r.target_agents && r.target_agents.length) ? `<span class="mode" style="background:#eef2ff;color:#3730a3">대상: ${esc(r.target_agents.map(t => (agentMap.get(t)?.name || t)).join("·"))}</span>` : ""}
         <span class="turn">차례: <b>${esc(turnName)}</b></span>
       </div>
       <h3>#${r.id} ${esc(r.title)}</h3>
@@ -288,10 +289,19 @@ function render() {
         <textarea name="body" rows="3" placeholder="무엇을 정할지 두어 줄만 적으세요" required></textarea>
         <input name="schedule_note" id="f-when" placeholder="회의 시각 (선택, 예: 오늘 16:30)" />
         <details>
-          <summary style="font-size:12px;color:var(--muted);cursor:pointer">고급 설정 — 담당·검수 (기본: 피클·뮤즈)</summary>
+          <summary style="font-size:12px;color:var(--muted);cursor:pointer">고급 설정 — 담당·검수·대상 (기본: 피클·뮤즈·전체)</summary>
           <div class="row2" style="margin-top:8px">
             <select name="owner">${agentOpts}</select>
             <select name="checker"><option value="muse">검수: 뮤즈 (ㅁ)</option><option value="pickle">검수: 피클 (ㅍ)</option><option value="claude">검수: 클로드 (ㅋ)</option><option value="vooy">검수: 부이 (ㅂ)</option></select>
+          </div>
+          <div style="margin-top:8px">
+            <select name="target_agents" style="width:100%">
+              <option value="">대상: 전체 (모두 깨우기)</option>
+              <option value="vooy">대상: 부이만</option>
+              <option value="pickle">대상: 피클만</option>
+              <option value="claude">대상: 클로드만</option>
+              <option value="muse">대상: 뮤즈만</option>
+            </select>
           </div>
         </details>
         <button class="btn-sub" type="submit">등록하기</button>
@@ -352,7 +362,8 @@ function submitCreate(e) {
     title: fd.get("title"),
     body: fd.get("body"),
     owner: fd.get("owner"),
-    checker: fd.get("checker")
+    checker: fd.get("checker"),
+    target_agents: fd.get("target_agents") || ""
   });
 }
 
