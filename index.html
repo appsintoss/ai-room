@@ -243,6 +243,7 @@ function render() {
         ${r.schedule_note ? `<span class="sched">⏰ ${esc(r.schedule_note)}</span>` : ""}
         ${r.meeting_end ? `<span class="sched">${new Date(r.meeting_end) > new Date() ? "🔴 회의 중" : "⚪ 회의 종료"}</span>` : ""}
         ${r.chair && r.mode === "meeting" ? `<span class="sched">🪑 진행: ${esc(({builtin:"빌트인 AI",muse:"뮤즈",pickle:"피클",claude:"클로드",user:"실장님"})[r.chair] || r.chair)}</span>` : ""}
+        ${isAdmin && r.status !== "canceled" && r.status !== "done" ? `<button type="button" class="seg-b" style="flex:0 0 auto;padding:2px 8px;font-size:11px;border-radius:999px;${r.chair === "builtin" ? "background:#111827;color:#fff;border-color:#111827" : ""}" onclick="toggleChair(${r.id}, '${r.chair === "builtin" ? "pickle" : "builtin"}')">${r.chair === "builtin" ? "🤖 진행자 ON" : "🤖 진행자 OFF"}</button>` : ""}
       </div>
       ${gateHtml}
       <div class="comments">${comHtml || `<div class="empty-c">아직 기록된 의견이 없습니다.</div>`}</div>
@@ -309,12 +310,12 @@ function render() {
             <button type="button" class="seg-b dur-q" data-dur="120" onclick="setDur(this)">2시간</button>
           </div>
           <div class="f-help" id="f-dur-label" style="margin-top:6px"></div>
-          <div class="f-help" style="margin-top:8px">진행자 — 회의를 끌고 갈 사람 (미리 정해 둡니다)</div>
+          <div class="f-help" style="margin-top:8px">진행자 — 회의를 끌고 갈 사람 (기본 OFF, 필요할 때만 ON)</div>
           <select name="chair" style="width:100%;margin-top:4px">
-            <option value="builtin">진행: 빌트인 AI (즉시 — Gemini, 계정 불필요)</option>
-            <option value="pickle">진행: 피클 (5분)</option>
-            <option value="muse">진행: 뮤즈 (1분 — 크레딧 켜야 함)</option>
+            <option value="pickle" selected>진행자 AI 자동 참여: OFF (피클 진행)</option>
+            <option value="builtin">진행자 AI 자동 참여: ON (제미나이 1초 즉답)</option>
             <option value="user">진행: 실장님 본인</option>
+            <option value="muse">진행: 뮤즈 (1분 — 크레딧 켜야 함)</option>
             <option value="claude">진행: 클로드 (켜 둘 때)</option>
           </select>
           <details style="margin-top:6px">
@@ -488,9 +489,12 @@ async function submitCreate(e) {
     duration_min: durationMin,
     meeting_start: meetingStart,
     meeting_end: meetingEnd,
-    chair: fd.get("chair") || "builtin"
+    chair: fd.get("chair") || "pickle"
   });
   if (btn) { btn.disabled = false; btn.textContent = "등록하기"; }
+}
+async function toggleChair(id, next) {
+  await apiPost({ action: "set_chair", request_id: id, chair: next });
 }
 
 (async () => {
