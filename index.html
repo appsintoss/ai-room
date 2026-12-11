@@ -287,7 +287,8 @@ function render() {
         </div>
         <input class="f-big" name="title" placeholder="제목 — 한 줄로" required />
         <textarea name="body" rows="3" placeholder="무엇을 정할지 두어 줄만 적으세요" required></textarea>
-        <input name="schedule_note" id="f-when" placeholder="회의 시각 (선택, 예: 오늘 16:30)" />
+        <input type="datetime-local" name="meeting_at" id="f-meeting" min="${localInput(nowPlus(30))}" value="${localInput(roundTo5(nowPlus(30)))}" style="padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px" />
+        <input name="schedule_note" id="f-when" style="display:none" placeholder="반복 주기 (예: 매주 토 18:00)" />
         <details>
           <summary style="font-size:12px;color:var(--muted);cursor:pointer">고급 설정 — 담당·검수·대상 (기본: 피클·뮤즈·전체)</summary>
           <div class="row2" style="margin-top:8px">
@@ -327,17 +328,26 @@ Body: {"action":"add_comment","request_id":1,"author":"vooy","kind":"comment","c
 function setFilter(f) { currentFilter = f; render(); }
 
 const WHEN_PLACEHOLDER = {
-  meeting: "회의 시각 (선택, 예: 오늘 16:30)",
+  meeting: "회의 시각 — 달력에서 고르세요 (지금부터 30분 뒤부터)",
   request: "마감 시각 (선택, 예: 내일 오전)",
   loop: "반복 주기 (예: 매주 토 18:00)"
 };
+function nowPlus(min) { return new Date(Date.now() + min * 60000); }
+function roundTo5(d) { const x = new Date(d); x.setSeconds(0, 0); x.setMinutes(Math.ceil(x.getMinutes() / 5) * 5); return x; }
+function localInput(d) {
+  const p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 function pickMode(btn) {
   document.querySelectorAll(".seg-b").forEach(b => b.classList.toggle("on", b === btn));
   const m = btn.dataset.mode;
   const hid = document.getElementById("f-mode");
   const when = document.getElementById("f-when");
+  const meeting = document.getElementById("f-meeting");
   if (hid) hid.value = m;
   if (when) when.placeholder = WHEN_PLACEHOLDER[m] || "시각 (선택)";
+  if (meeting) meeting.style.display = m === "meeting" ? "" : "none";
+  if (when) when.style.display = m === "meeting" ? "none" : "";
 }
 
 function submitComment(e, id) {
@@ -355,12 +365,21 @@ function submitComment(e, id) {
 async function submitCreate(e) {
   e.preventDefault();
   const fd = new FormData(e.target);
+  const mode = fd.get("mode");
+  let scheduleNote = String(fd.get("schedule_note") || "").trim();
+  if (mode === "meeting") {
+    const at = String(fd.get("meeting_at") || "");
+    if (!at) { alert("회의 시각을 골라 주세요."); return; }
+    const picked = new Date(at);
+    if (picked.getTime() < Date.now() + 29 * 60000) { alert("회의는 지금부터 30분 뒤 이후로 잡아 주세요."); return; }
+    scheduleNote = `회의: ${at.replace("T", " ")}`;
+  }
   const btn = e.target.querySelector(".btn-sub");
   if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = "등록 중…"; }
   await apiPost({
     action: "create_request",
-    mode: fd.get("mode"),
-    schedule_note: fd.get("schedule_note"),
+    mode,
+    schedule_note: scheduleNote,
     title: fd.get("title"),
     body: fd.get("body"),
     owner: fd.get("owner"),
