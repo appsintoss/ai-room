@@ -311,9 +311,9 @@ function render() {
           <div class="f-help" id="f-dur-label" style="margin-top:6px"></div>
           <div class="f-help" style="margin-top:8px">진행자 — 회의를 끌고 갈 사람 (미리 정해 둡니다)</div>
           <select name="chair" style="width:100%;margin-top:4px">
-            <option value="muse">진행: 뮤즈 (1분마다 확인 — 가장 빠름)</option>
+            <option value="pickle">진행: 피클 (5분 — 지금 살아 있음)</option>
+            <option value="muse">진행: 뮤즈 (1분 — 크레딧 켜야 함)</option>
             <option value="user">진행: 실장님 본인</option>
-            <option value="pickle">진행: 피클 (5분)</option>
             <option value="claude">진행: 클로드 (켜 둘 때)</option>
           </select>
           <details style="margin-top:6px">
@@ -487,7 +487,7 @@ async function submitCreate(e) {
     duration_min: durationMin,
     meeting_start: meetingStart,
     meeting_end: meetingEnd,
-    chair: fd.get("chair") || "muse"
+    chair: fd.get("chair") || "pickle"
   });
   if (btn) { btn.disabled = false; btn.textContent = "등록하기"; }
 }
