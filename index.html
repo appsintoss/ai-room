@@ -80,7 +80,7 @@
   .safe b{color:#B8F5DA;font-weight:800;white-space:nowrap;flex:none}
   .safe span.sd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--sub)}
   .safe .on{flex:none;font-size:10.5px;font-weight:800;color:#86EFC0;background:rgba(52,211,153,.16);border:1px solid rgba(52,211,153,.3);padding:1px 7px;border-radius:999px;white-space:nowrap}
-  .seg8{grid-template-columns:repeat(4,1fr)}
+  .seg.seg8{grid-template-columns:repeat(4,1fr)}
 
   .hsub{display:flex;align-items:center;gap:10px;min-width:0}
   .rolechip{font-size:11.5px;font-weight:700;color:#C9D3FF;background:rgba(124,156,255,.16);border:1px solid rgba(124,156,255,.32);padding:3px 9px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
@@ -213,6 +213,7 @@
   /* toast */
   #toast{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:406px;margin:0 auto;z-index:35;display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px 10px 10px 14px;font-size:13px;font-weight:700;background:#101733;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 30px rgba(0,0,0,.5);animation:feedIn .25s ease-out}
   #toast .tmsg{flex:1;min-width:0;overflow-wrap:anywhere}
+  #toast.up{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
   #toast button{flex:none;min-height:34px;padding:0 12px;border-radius:10px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);cursor:pointer}
   #toast.err{border-color:rgba(248,113,113,.5);background:#2A1220;color:#FFC9C9}
 
@@ -1006,6 +1007,7 @@ function toast(msg, isErr, undo) {
   S.undo = undo || null;
   u.hidden = !undo;
   el.classList.toggle("err", !!isErr);
+  el.classList.toggle("up", !!S.sheet);
   el.hidden = false;
   clearTimeout(S.toastTimer);
   S.toastTimer = setTimeout(() => { el.hidden = true; S.undo = null; }, undo ? 12000 : 5000);
