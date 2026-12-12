@@ -64,10 +64,10 @@
   .cta{background:linear-gradient(110deg,#4A63F0,#7C3AED,#06B6D4,#4A63F0);background-size:250% 100%;animation:shine 5s linear infinite}
 
   /* live stage */
-  #stageWrap{position:relative;height:300px}
+  #stageWrap{position:relative;height:312px;overflow:visible}
   #stage{position:absolute;left:50%;top:0;width:358px;height:300px;transform-origin:top center}
   .abs{position:absolute}
-  .stagecap{font-size:11px;color:var(--dim);text-align:center;line-height:1.5;margin-top:-6px}
+  .stagecap{font-size:11px;color:var(--dim);text-align:center;line-height:1.5;margin-top:2px}
 
   /* live feed */
   .feedhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -449,6 +449,8 @@ function appHTML() {
   const appr = (S.st.requests || []).filter(r => r.status === "review");
   const need = appr.filter(r => r.current_turn === "user").length;
   const roleLabel = (S.st.auth && S.st.auth.label) || "팀원";
+  const roleTag = isAdmin() ? "관리자" : "팀원";
+  const roleText = roleLabel.includes(roleTag) ? roleLabel : roleLabel + " · " + roleTag;
 
   return '' +
   '<header>' +
@@ -460,7 +462,7 @@ function appHTML() {
       '</div>' +
     '</div>' +
     '<div class="hsub">' +
-      '<span class="rolechip" title="' + esc(roleLabel) + '">' + esc(roleLabel) + ' · ' + (isAdmin() ? "관리자" : "팀원") + '</span>' +
+      '<span class="rolechip" title="' + esc(roleText) + '">' + esc(roleText) + '</span>' +
       '<button class="linkbtn" type="button" data-a="logout">로그아웃</button>' +
     '</div>' +
   '</header>' +
@@ -530,11 +532,12 @@ function stageHTML() {
 
   /* 폴링 주기 캡션 (마지막 활동 기반) */
   const pl = lastActivity("pickle"), vo = lastActivity("vooy");
-  const cap = [];
-  cap.push("피클 5분" + (pl ? " · 마지막 " + fmtTime(new Date(pl).toISOString()) : ""));
-  cap.push("부이 15분" + (vo ? " · 마지막 " + fmtTime(new Date(vo).toISOString()) : ""));
-  cap.push("클로드 수동 MCP");
-  h += '<div class="stagecap">' + esc(cap.join(" · ")) + '</div>';
+  const cap1 = "폴링 피클 5분 · 부이 15분 · 클로드 수동 MCP";
+  const lastBits = [];
+  if (pl) lastBits.push("피클 " + fmtTime(new Date(pl).toISOString()));
+  if (vo) lastBits.push("부이 " + fmtTime(new Date(vo).toISOString()));
+  const cap2 = lastBits.length ? "마지막 발언 " + lastBits.join(" · ") : "";
+  h += '<div class="stagecap">' + esc(cap1) + (cap2 ? '<br>' + esc(cap2) : '') + '</div>';
   return h;
 }
 
@@ -649,9 +652,10 @@ function dockHTML() {
 function fit() {
   const w = $("#stageWrap"), s = $("#stage");
   if (!w || !s) return;
-  const k = Math.min(1, (Math.min(window.innerWidth, 430) - 32) / 358);
+  const avail = w.clientWidth || (Math.min(window.innerWidth, 430) - 32);
+  const k = Math.min(1, avail / 358);
   s.style.transform = "translateX(-50%) scale(" + k + ")";
-  w.style.height = (300 * k) + "px";
+  w.style.height = (312 * k) + "px";
 }
 
 /* ---------------- sheets ---------------- */
