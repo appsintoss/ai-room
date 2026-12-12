@@ -61,7 +61,7 @@
   .x:focus-visible,.orb:focus-visible,.bcard:focus-visible,.tab:focus-visible{outline:2px solid #fff;outline-offset:2px}
   .p{background:linear-gradient(135deg,var(--pri1),var(--pri2));box-shadow:0 8px 22px rgba(90,100,255,.45),inset 0 1px 0 rgba(255,255,255,.3)}
   .s{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
-  .danger{color:#FFB4B4}
+  .x.s.danger{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.42);color:#FFC1C1}
   .cta{background:linear-gradient(110deg,#4A63F0,#7C3AED,#06B6D4,#4A63F0);background-size:250% 100%;animation:shine 5s linear infinite}
 
   /* live stage */
@@ -610,8 +610,8 @@ function boardHTML(A, cn) {
     canceled: all.filter(r => r.status === "canceled").length
   };
   const tabs = [
-    ["all", "전체", cnt.all], ["active", "진행 중", cnt.active], ["review", "검수 대기", cnt.review],
-    ["done", "완료", cnt.done], ["canceled", "취소", cnt.canceled]
+    ["all", "전체"], ["active", "진행 중"], ["review", "검수 대기"],
+    ["done", "완료"], ["canceled", "취소"]
   ];
   const list = all.filter(r => {
     if (S.filter === "active") return r.status === "pending" || r.status === "in_progress";
@@ -635,9 +635,9 @@ function boardHTML(A, cn) {
       '</span>' +
     '</button>';
   }).join("");
-  return '<div class="sec-h"><h2>상시 과제 보드</h2><span class="count">' + cnt.all + '건</span></div>' +
-    '<div class="tabs" role="tablist">' + tabs.map(([k, l, c]) =>
-      '<button class="tab' + (S.filter === k ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (S.filter === k) + '" data-a="filter" data-k="' + k + '">' + l + ' (' + c + ')</button>'
+  return '<div class="sec-h"><h2>상시 과제 보드</h2><span class="count">' + cnt.all + '건 · 진행 ' + cnt.active + ' · 검수 ' + cnt.review + '</span></div>' +
+    '<div class="tabs" role="tablist">' + tabs.map(([k, l]) =>
+      '<button class="tab' + (S.filter === k ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (S.filter === k) + '" aria-label="' + l + ' ' + (cnt[k] || 0) + '건" data-a="filter" data-k="' + k + '">' + l + '</button>'
     ).join("") + '</div>' +
     '<div style="display:flex;flex-direction:column;gap:10px">' + (cards || '<div class="g card"><div class="empty">해당 상태의 안건이 없습니다.</div></div>') + '</div>' +
     '<div class="note">시각은 이 기기 시간대(' + esc(tzName()) + ') 기준 · 진행률은 실제 상태(대기 0 · 진행 40 · 검수 80 · 완료 100)에서 계산</div>';
@@ -667,6 +667,7 @@ function openSheet(type, id) {
 function closeSheet() {
   S.sheet = null;
   S.pending = null;
+  S.prevSheet = null;
   const w = $("#sheetWrap");
   if (w) w.hidden = true;
   const s = $("#sheet");
@@ -738,7 +739,7 @@ function detailHTML(id) {
       '<h2 style="margin-top:4px">' + esc(r.title) + '</h2></div><button class="xclose" type="button" data-a="close" aria-label="닫기">✕</button></div>' +
     '<div class="row between" style="gap:10px">' +
       '<div style="display:flex;align-items:center;gap:8px;min-width:0">' +
-        '<span class="ring" style="--p:' + pr.p + ';--ring:' + (pr.gray ? "#5B6478" : "#7C9CFF") + ';width:38px;height:38px"><span style="width:30px;height:30px;font-size:10px">' + pr.p + '%</span></span>' +
+        '<span class="ring" style="--p:' + pr.p + ';--ring:' + (pr.gray ? "#5B6478" : "#7C9CFF") + ';width:44px;height:44px"><span style="width:34px;height:34px;font-size:10.5px">' + pr.p + '%</span></span>' +
         '<span class="subline">차례 <b style="color:var(--tx)">' + esc(turnName) + '</b>' + (meetingLive ? ' · 🔴 회의 중' : '') + '</span>' +
       '</div>' + chairBtn +
     '</div>' +
@@ -865,11 +866,11 @@ function apiHTML() {
 
 function confirmHTML() {
   const d = (S.sheet && S.sheet.data) || {};
-  return '<div class="sh-head"><h2>' + esc(d.title || "확인") + '</h2><button class="xclose" type="button" data-a="close" aria-label="닫기">✕</button></div>' +
+  return '<div class="sh-head"><h2>' + esc(d.title || "확인") + '</h2><button class="xclose" type="button" data-a="cf-cancel" aria-label="닫기">✕</button></div>' +
     (d.msg ? '<div class="subline">' + esc(d.msg) + '</div>' : '') +
     (d.input ? '<div class="field"><label class="lb" for="cf-input">' + esc(d.inputLabel || "이유 (선택)") + '</label><input id="cf-input" placeholder="' + esc(d.ph || "") + '"></div>' : '') +
     '<div class="row">' +
-      '<button class="x s" type="button" style="flex:1" data-a="close">취소</button>' +
+      '<button class="x s" type="button" style="flex:1" data-a="cf-cancel">취소</button>' +
       '<button class="x ' + (d.danger ? 's danger' : 'p') + '" type="button" style="flex:1.4" data-a="cf-ok">' + esc(d.okLabel || "확인") + '</button>' +
     '</div>';
 }
@@ -930,6 +931,7 @@ async function act(kind, id) {
 function askReject(id) {
   const r = reqById(id);
   if (!r) return;
+  S.prevSheet = (S.sheet && S.sheet.type === "detail") ? { type: "detail", id: S.sheet.id } : null;
   S.pending = { kind: "reject", id: r.id };
   S.sheet = {
     type: "confirm",
@@ -958,6 +960,7 @@ async function doReject(id) {
 function askCancel(id) {
   const r = reqById(id);
   if (!r) return;
+  S.prevSheet = (S.sheet && S.sheet.type === "detail") ? { type: "detail", id: S.sheet.id } : null;
   S.sheet = {
     type: "confirm",
     data: {
@@ -1208,6 +1211,12 @@ document.addEventListener("click", e => {
     case "fix": act("fix", id); break;
     case "reject": askReject(id); break;
     case "cancelreq": askCancel(id); break;
+    case "cf-cancel": {
+      S.pending = null;
+      if (S.prevSheet) { S.sheet = S.prevSheet; S.prevSheet = null; renderSheet(); }
+      else closeSheet();
+      break;
+    }
     case "cf-ok": {
       const p = S.pending;
       if (p && p.kind === "reject") doReject(p.id);
