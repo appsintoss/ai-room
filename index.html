@@ -1,490 +1,1150 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>AXion AI 사역팀 회의실</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 회의실</title>
+<meta name="theme-color" content="#070A14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-  :root{--bg:#f5f6f8;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--pri:#1d4ed8;--pri-bg:#eff6ff;--ok:#15803d;--ok-bg:#f0fdf4;--warn:#b45309;--warn-bg:#fffbeb;--bad:#b91c1c;--bad-bg:#fef2f2}
+  :root{
+    --bg:#070A14;--tx:#F4F6FB;--sub:#A6AEC4;--mut:#C4CBDD;--dim:#8089A3;
+    --line:rgba(255,255,255,.12);--ok:#34D399;--warn:#FBBF24;--bad:#F87171;
+    --pri1:#4A63F0;--pri2:#7C3AED;--ring:#7C9CFF;--cardbg:#0E1324;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);word-break:keep-all;line-height:1.5}
-  .wrap{max-width:720px;margin:0 auto;padding:14px 14px 64px}
-  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-  .login-box{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
-  .badge{display:inline-block;font-size:11px;font-weight:700;color:var(--pri);background:var(--pri-bg);padding:4px 10px;border-radius:999px;margin-bottom:10px}
-  header{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
-  .h-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .h-title{font-size:18px;font-weight:800;margin:0;letter-spacing:-.02em}
-  .role-b{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--pri-bg);color:var(--pri)}
-  .role-b.agent{background:#f3f4f6;color:#374151}
-  .h-sub{font-size:12.5px;color:var(--muted);margin:6px 0 0}
-  .agents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-  .ag-chip{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fafafa;min-width:0}
-  .ag-b{width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:0 0 auto}
-  .ag-n{font-size:12.5px;font-weight:700}
-  .ag-r{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .flash{background:var(--ok-bg);border:1px solid #bbf7d0;color:var(--ok);padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:12px}
-  .err{background:var(--bad-bg);border:1px solid #fecaca;color:var(--bad);padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;margin-top:10px}
-  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-  .tabs{display:flex;gap:6px;flex-wrap:wrap}
-  .tab{border:1px solid var(--line);background:var(--card);color:#374151;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer}
-  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .btn-new{border:0;background:var(--pri);color:#fff;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer}
-  .btn-out{border:1px solid var(--line);background:#fff;color:#4b5563;padding:5px 10px;border-radius:8px;font-size:11.5px;font-weight:600;cursor:pointer}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}
-  .new-box{display:none}
-  .new-box.open{display:block}
-  .req-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-  .mode{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:#f3f4f6;color:#374151}
-  .st{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
-  .st-pending{background:#f3f4f6;color:#4b5563}
-  .st-in_progress{background:var(--pri-bg);color:var(--pri)}
-  .st-review{background:var(--warn-bg);color:var(--warn)}
-  .st-done{background:var(--ok-bg);color:var(--ok)}
-  .turn{margin-left:auto;font-size:11.5px;color:var(--muted)}
-  h3{font-size:15.5px;margin:0 0 6px;letter-spacing:-.01em}
-  .req-body{font-size:13.5px;color:#374151;margin:0 0 10px;white-space:pre-line}
-  .meta-row{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding-bottom:10px;border-bottom:1px solid var(--line)}
-  .sched{color:var(--pri);font-weight:600}
-  .gate{display:flex;gap:8px;margin-top:10px}
-  .btn-ok,.btn-bad{padding:7px 12px;border-radius:9px;border:0;font-size:12.5px;font-weight:700;cursor:pointer}
-  .btn-ok{background:var(--ok);color:#fff}
-  .btn-bad{background:var(--bad-bg);color:var(--bad);border:1px solid #fecaca}
-  .comments{margin-top:10px;display:flex;flex-direction:column;gap:8px}
-  .c-item{background:#f9fafb;border:1px solid #eef0f3;border-radius:10px;padding:9px 11px}
-  .c-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;margin-bottom:4px}
-  .chip{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;background:#e5e7eb;color:#374151}
-  .chip.ok{background:var(--ok-bg);color:var(--ok)}
-  .chip.bad{background:var(--bad-bg);color:var(--bad)}
-  .time{margin-left:auto;font-size:11px;color:var(--muted)}
-  .c-body{font-size:13px;color:#1f2937;white-space:pre-line}
-  .empty-c{font-size:12px;color:var(--muted);padding:4px 0}
-  .c-form{margin-top:10px;display:flex;flex-direction:column;gap:7px}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-  input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:13px;font-family:inherit;background:#fff}
-  .btn-sub{align-self:flex-end;padding:7px 14px;border:0;border-radius:9px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
+  [hidden]{display:none!important}
+  html,body{margin:0;background:var(--bg);color:var(--tx);
+    font-family:Inter,'Noto Sans KR',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    word-break:keep-all;line-height:1.45;-webkit-text-size-adjust:100%}
+  /* keep-all can't break long latin strings (URLs, tables) — allow those to break anywhere */
+  .bodytext{white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}
+  .bg{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+  .bg i{position:absolute;border-radius:50%;filter:blur(70px)}
+  .bg i:nth-child(1){left:-80px;top:-60px;width:300px;height:300px;background:#4A63F0;opacity:.45;animation:drift 14s ease-in-out infinite}
+  .bg i:nth-child(2){right:-100px;top:240px;width:280px;height:280px;background:#7C3AED;opacity:.4;animation:drift 18s ease-in-out infinite reverse}
+  .bg i:nth-child(3){left:10%;bottom:40px;width:240px;height:240px;background:#06B6D4;opacity:.22;animation:drift 22s ease-in-out infinite}
+
+  #app{position:relative;z-index:1;max-width:430px;margin:0 auto;padding:16px 16px calc(118px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+
+  header{display:flex;flex-direction:column;gap:8px}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em}
+  h3{margin:0;font-size:16px;line-height:1.4;font-weight:700;overflow-wrap:anywhere}
+  .hright{display:flex;align-items:center;gap:8px;flex:none}
+  .live{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#7EE7B8;white-space:nowrap}
+  .dot{width:7px;height:7px;border-radius:4px;animation:pulse 1.6s infinite;flex:none}
+  .badge{min-width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-weight:800;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:15px}
+  .badge.zero{color:var(--dim)}
+  .hsub{display:flex;align-items:center;gap:10px;min-width:0}
+  .rolechip{font-size:11.5px;font-weight:700;color:#C9D3FF;background:rgba(124,156,255,.16);border:1px solid rgba(124,156,255,.32);padding:3px 9px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+  .linkbtn{background:none;border:0;padding:4px 2px;color:var(--sub);font-size:11.5px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;min-height:28px}
+
+  .g{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+  .card{padding:14px;display:flex;flex-direction:column;gap:10px}
+  .sec{display:flex;flex-direction:column;gap:10px}
+  .sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .sec-h .count{font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap}
+
+  button{font:inherit;color:inherit}
+  .x{border:0;font-weight:700;font-size:14px;min-height:44px;border-radius:14px;cursor:pointer;color:var(--tx);transition:transform .15s cubic-bezier(.3,1.6,.5,1);padding:0 10px}
+  .x:active{transform:scale(.96)}
+  .x:focus-visible,.orb:focus-visible,.bcard:focus-visible,.tab:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .p{background:linear-gradient(135deg,var(--pri1),var(--pri2));box-shadow:0 8px 22px rgba(90,100,255,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+  .s{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+  .danger{color:#FFB4B4}
+  .cta{background:linear-gradient(110deg,#4A63F0,#7C3AED,#06B6D4,#4A63F0);background-size:250% 100%;animation:shine 5s linear infinite}
+
+  /* live stage */
+  #stageWrap{position:relative;height:300px}
+  #stage{position:absolute;left:50%;top:0;width:358px;height:300px;transform-origin:top center}
+  .abs{position:absolute}
+  .stagecap{font-size:11px;color:var(--dim);text-align:center;line-height:1.5;margin-top:-6px}
+
+  /* live feed */
+  .feedhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .rebtn{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;font-size:11.5px;font-weight:700;color:var(--mut);padding:5px 10px;cursor:pointer;min-height:30px;white-space:nowrap}
+  .fd{display:flex;gap:10px;align-items:flex-start;animation:feedIn .4s ease-out;font-size:13px;line-height:1.5}
+  .fd i{flex:none;margin-top:4px;width:14px;height:14px;border-radius:50%}
+  .fd b{font-weight:800}
+  .fd .t{margin-left:6px;font-size:11px;color:var(--dim);font-weight:500;white-space:nowrap}
+  .fd .m{color:var(--mut);overflow-wrap:anywhere}
+
+  /* approval */
+  .tag{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .tag.human{background:rgba(251,191,36,.18);color:#FCD34D;border:1px solid rgba(251,191,36,.34)}
+  .tag.ai{background:rgba(124,156,255,.18);color:#A5B4FF;border:1px solid rgba(124,156,255,.32)}
+  .subline{font-size:12px;color:var(--sub);overflow-wrap:anywhere}
+  .preview{margin:0;font-size:13px;line-height:1.55;color:var(--mut);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .row{display:flex;gap:8px}
+  .row.between{justify-content:space-between;align-items:center;gap:10px}
+  .morebtn{align-self:flex-start;background:none;border:0;color:#9FB0FF;font-size:12px;font-weight:700;padding:2px 0;cursor:pointer;min-height:30px}
+  .empty{font-size:12.5px;color:var(--sub);padding:2px 0}
+
+  /* board */
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mut);padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:34px}
+  .tab.on{background:#F4F6FB;color:#0B1020;border-color:#F4F6FB}
+  .bcard{display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;cursor:pointer;width:100%}
+  .ring{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--ring) calc(var(--p) * 1%),rgba(255,255,255,.12) 0)}
+  .ring>span{width:36px;height:36px;border-radius:50%;background:var(--cardbg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+  .binfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .bmeta{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btitle{font-size:14px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  .bmeta2{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .note{font-size:11px;color:var(--dim);text-align:center}
+  .foot{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding-top:2px}
+
+  /* dock */
+  #dock{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:406px;margin:0 auto;padding:8px;display:flex;gap:8px;border-radius:24px;z-index:5}
+  #dock button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+  #dock .b-new{flex:.9 1 0;font-size:13px}
+  #dock .b-pre{flex:1.1 1 0;font-size:12px;letter-spacing:-.01em}
+  #dock .b-go{flex:1.4 1 0;min-height:52px;font-size:14px}
+
+  /* sheets */
+  #sheetWrap{position:fixed;inset:0;z-index:20}
+  #sheetBg{position:absolute;inset:0;background:rgba(4,7,16,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #sheet{position:absolute;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;max-height:90vh;overflow-y:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;background:#0B1020;border:1px solid var(--line);border-bottom:0;padding:8px 16px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px}
+  .handle{width:44px;height:4px;border-radius:2px;background:rgba(255,255,255,.22);margin:4px auto 0;flex:none}
+  .sh-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .sh-head h2{font-size:17px}
+  .xclose{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--mut);width:34px;height:34px;border-radius:50%;font-size:15px;font-weight:700;cursor:pointer;flex:none;line-height:1}
+  .field{display:flex;flex-direction:column;gap:6px}
+  label.lb{font-size:11.5px;font-weight:700;color:var(--sub)}
+  input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-family:inherit;background:rgba(255,255,255,.06);color:var(--tx);min-height:44px}
+  input::placeholder,textarea::placeholder{color:#77809B}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:#8FA2FF;box-shadow:0 0 0 3px rgba(124,156,255,.2)}
+  select option{background:#0B1020;color:var(--tx)}
+  textarea{min-height:76px;resize:vertical;line-height:1.5}
   .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-  .seg-b{border:1px solid var(--line);background:var(--card);color:#374151;padding:9px 4px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer}
-  .seg-b.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-  .f-big{font-size:16px;padding:11px 12px}
-  .f-help{font-size:11.5px;color:var(--muted);margin-top:-2px}
-  .btn-pri{width:100%;margin-top:12px;padding:12px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
-  details.card summary{font-size:13.5px;font-weight:700;cursor:pointer}
-  .audit{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px;font-size:12px}
-  .a-time{color:var(--muted);margin-right:4px}
-  .a-actor{font-weight:700}
-  .a-act{color:var(--pri);font-weight:600;margin:0 4px}
-  pre{background:#111827;color:#f9fafb;padding:10px;border-radius:10px;font-size:11.5px;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
-  @media (max-width:420px){.agents{grid-template-columns:1fr}}
+  .seg5{grid-template-columns:repeat(5,1fr)}
+  .seg4{grid-template-columns:repeat(4,1fr)}
+  .seg-b{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mut);padding:10px 2px;border-radius:12px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:44px;white-space:nowrap}
+  .seg-b.on{background:linear-gradient(135deg,var(--pri1),var(--pri2));color:#fff;border-color:transparent}
+  .f-help{font-size:11.5px;color:var(--dim);line-height:1.5}
+  details.adv{border-top:1px solid var(--line);padding-top:10px}
+  details.adv summary{font-size:12.5px;font-weight:700;color:var(--sub);cursor:pointer;list-style:none}
+  details.adv summary::-webkit-details-marker{display:none}
+  details.adv summary::before{content:"▸ ";color:var(--dim)}
+  details.adv[open] summary::before{content:"▾ "}
+
+  .kv{display:grid;grid-template-columns:74px 1fr;gap:6px 10px;font-size:12.5px;color:var(--mut)}
+  .kv dt{color:var(--dim);font-weight:600}
+  .kv dd{margin:0;overflow-wrap:anywhere}
+  .c-item{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+  .c-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+  .c-head b{color:var(--tx)}
+  .chip{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.12);color:var(--mut);white-space:nowrap}
+  .chip.ok{background:rgba(52,211,153,.18);color:#86EFC0}
+  .chip.bad{background:rgba(248,113,113,.18);color:#FCA5A5}
+  .c-body{font-size:13px;color:var(--mut);line-height:1.55}
+  .t-line{margin-left:auto;font-size:11px;color:var(--dim);white-space:nowrap}
+
+  .audit{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--mut)}
+  .audit li{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:6px}
+  .a-time{color:var(--dim);white-space:nowrap}
+  .a-actor{font-weight:700;color:var(--tx)}
+  .a-act{color:#9FB0FF;font-weight:700}
+  pre{background:rgba(0,0,0,.45);color:#DDE3F2;padding:12px;border-radius:12px;font-size:11.5px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:0;line-height:1.55}
+  .pret{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:13px;padding:12px;font-size:12.5px;line-height:1.55;color:var(--mut)}
+
+  /* login */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;z-index:1}
+  .login-box{width:100%;max-width:400px;padding:24px;display:flex;flex-direction:column;gap:10px}
+  .login-box h1{font-size:22px}
+  .login-box p{margin:0 0 6px;font-size:13px;color:var(--sub);line-height:1.55}
+  .badge-top{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.04em;color:#A5B4FF;background:rgba(124,156,255,.16);border:1px solid rgba(124,156,255,.3);padding:4px 10px;border-radius:999px}
+  .errbox{background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.4);color:#FCA5A5;padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:700}
+
+  /* countdown overlay */
+  #ov{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(7,10,20,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  #ov b{font-size:120px;font-weight:800;line-height:1;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+  #ov .ovhint{font-size:14px;color:var(--mut)}
+  #ovCancel{margin-top:14px;min-width:120px}
+
+  /* toast */
+  #toast{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:406px;margin:0 auto;z-index:35;display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px 10px 10px 14px;font-size:13px;font-weight:700;background:#101733;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 30px rgba(0,0,0,.5);animation:feedIn .25s ease-out}
+  #toast .tmsg{flex:1;min-width:0;overflow-wrap:anywhere}
+  #toast button{flex:none;min-height:34px;padding:0 12px;border-radius:10px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);cursor:pointer}
+  #toast.err{border-color:rgba(248,113,113,.5);background:#2A1220;color:#FFC9C9}
+
+  @keyframes shine{to{background-position:250% 0}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes flow{to{background-position-x:14px}}
+  @keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+  @keyframes pulse{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.18)}}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes feedIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,30px)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="app"></div>
+<div id="dock" hidden></div>
+<div id="sheetWrap" hidden><div id="sheetBg" data-a="close"></div><div id="sheet" role="dialog" aria-modal="true" aria-label="상세"></div></div>
+<div id="ov" hidden><b id="num">3</b><div class="ovhint">회의를 여는 중…</div><button class="x s" id="ovCancel" type="button">취소</button></div>
+<div id="toast" hidden><span class="tmsg"></span><button type="button" data-a="undo" hidden>되돌리기</button></div>
+
 <script>
+/* ------------------------------------------------------------------ *
+ * AI 회의실 v3 (Supabase 실서버 연동)
+ * 데이터: Edge Function ai-room (GET/POST ?format=json, X-AI-Token)
+ * 쓰기 액션은 기존 스펙 그대로: create_request / add_comment /
+ * approve / reject / cancel_request / set_chair
+ * ------------------------------------------------------------------ */
 const API = "https://fpczzpitlpjeqaldpdcq.supabase.co/functions/v1/ai-room";
-const STORAGE_KEY = "axion_ai_room_token";
-let state = null;
-let currentFilter = "all";
-let flashMsg = "";
+const TOKEN_KEY = "axion_ai_room_token";
+const PRESET_KEY = "axion_ai_room_church_preset";
+const PRESETS = ["미선택", "예장통합", "예장합동", "감리교", "침례교", "성결교", "순복음"];
 
-function getToken() {
-  const u = new URL(location.href);
-  const q = u.searchParams.get("k");
-  if (q) {
-    localStorage.setItem(STORAGE_KEY, q.trim());
-    u.searchParams.delete("k");
-    history.replaceState(null, "", u.toString());
-    return q.trim();
-  }
-  return localStorage.getItem(STORAGE_KEY) || "";
-}
+/* 오브(구성원) 배치 — 위치·색·아이콘은 v3 시안 그대로 */
+const ORBS = [
+  { id: "pickle", name: "피클",   c: "#34D399", logo: "M6.5 14.5L13.5 5.5", sw: 6,   x: 62,  y: 80,  poll: 5,  pollTxt: "폴링 5분" },
+  { id: "vooy",   name: "부이",   c: "#60A5FA", logo: "M10 3.5a6.5 6.5 0 1 0 .01 0z", sw: 3.2, x: 296, y: 80,  poll: 15, pollTxt: "폴링 15분" },
+  { id: "claude", name: "클로드", c: "#FB923C", logo: "M10 2.5v15M2.5 10h15M4.7 4.7l10.6 10.6M15.3 4.7L4.7 15.3", sw: 2, x: 62,  y: 214, poll: 0,  pollTxt: "수동 MCP" },
+  { id: "chair",  name: "진행자", c: "#A78BFA", logo: "M10 2.5l6.5 3.75v7.5L10 17.5l-6.5-3.75z", sw: 2.4, x: 296, y: 214, poll: 0,  pollTxt: "대기" }
+];
+const MODE_LABEL = { meeting: "회의", request: "요청", loop: "반복" };
+const STATUS_LABEL = { pending: "대기", in_progress: "진행 중", review: "검수 대기", done: "완료", canceled: "취소" };
+const KIND_LABEL = { comment: "의견", draft: "초안", review: "검수", note: "의견" };
+const CHAIR_LABEL = { builtin: "제미나이(자동)", pickle: "피클", muse: "뮤즈", claude: "클로드", user: "실장님" };
 
+const S = {
+  st: null,
+  filter: "all",
+  preset: localStorage.getItem(PRESET_KEY) || "미선택",
+  sheet: null,
+  pending: null,
+  busy: false,
+  cd: 0,
+  cdTimer: null,
+  undo: null,
+  toastTimer: null
+};
+if (!PRESETS.includes(S.preset)) S.preset = "미선택";
+
+/* ---------------- utils ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 function esc(s) {
   return String(s ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+    .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
-
 function fmtTime(iso) {
+  if (!iso) return "";
   try {
     return new Intl.DateTimeFormat("ko-KR", {
-      month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", hour12: false
+      month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false
     }).format(new Date(iso));
-  } catch { return iso; }
+  } catch { return String(iso); }
 }
-
-async function apiGet(tok) {
-  const res = await fetch(API + "?format=json", {
-    headers: { "X-AI-Token": tok, "Accept": "application/json" }
-  });
-  return { status: res.status, data: await res.json() };
+function fmtDate(iso) {
+  if (!iso) return "";
+  try {
+    return new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", weekday: "short" }).format(new Date(iso));
+  } catch { return String(iso); }
 }
-
-async function apiPost(body) {
-  const tok = getToken();
-  const res = await fetch(API + "?format=json", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Accept": "application/json",
-      "X-AI-Token": tok
-    },
-    body: JSON.stringify(body)
-  });
-  const data = await res.json();
-  if (!res.ok || !data.ok) {
-    alert(data.error || "요청 처리에 실패했습니다.");
-    return;
-  }
-  state = data;
-  flashMsg = data.flash || "";
-  render();
+function hhmm(iso) {
+  try { return new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso)); }
+  catch { return ""; }
 }
-
-function renderLogin(errMsg = "") {
-  document.getElementById("app").innerHTML = `
-    <div class="login-wrap">
-      <form class="login-box" onsubmit="handleLogin(event)">
-        <span class="badge">BYOAI WORKROOM</span>
-        <h1 style="font-size:20px;margin:0 0 8px">AXion AI 사역팀 회의실</h1>
-        <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px">발급된 접속 토큰을 입력하면 작업 보드·교차 검수·승인 게이트가 열립니다.</p>
-        <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">접속 토큰</label>
-        <input id="tok-in" type="password" placeholder="adm_... 또는 agt_..." required autocomplete="off" />
-        <button class="btn-pri" type="submit">회의실 들어가기</button>
-        ${errMsg ? `<div class="err">${esc(errMsg)}</div>` : ""}
-      </form>
-    </div>`;
+function clip(s, n = 120) {
+  const t = String(s ?? "").replace(/\s+/g, " ").trim();
+  return t.length > n ? t.slice(0, n - 1) + "…" : t;
 }
-
-async function handleLogin(e) {
-  e.preventDefault();
-  const tok = document.getElementById("tok-in").value.trim();
-  if (!tok) return;
-  const r = await apiGet(tok);
-  if (r.status !== 200 || !r.data.ok) {
-    renderLogin("유효하지 않거나 비활성화된 토큰입니다.");
-    return;
-  }
-  localStorage.setItem(STORAGE_KEY, tok);
-  state = r.data;
-  flashMsg = "";
-  render();
+function tzName() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; }
 }
-
-function logout() {
-  localStorage.removeItem(STORAGE_KEY);
-  state = null;
-  renderLogin();
-}
-
-function render() {
-  if (!state) return;
-  const isAdmin = state.auth?.role === "admin";
-  const agentMap = new Map(state.agents.map(a => [a.id, a]));
-  const comMap = new Map();
-  for (const c of state.comments) {
-    const arr = comMap.get(c.request_id) || [];
-    arr.push(c);
-    comMap.set(c.request_id, arr);
-  }
-  const modeLabel = { request: "요청", meeting: "회의", loop: "반복루프" };
-  const statusLabel = { pending: "대기", in_progress: "진행 중", review: "검수·승인 대기", done: "완료", canceled: "취소됨" };
-  const kindLabel = { comment: "의견", draft: "초안", review: "검수" };
-
-  const filtered = state.requests.filter(r => {
-    if (currentFilter === "active") return r.status === "pending" || r.status === "in_progress";
-    if (currentFilter === "review") return r.status === "review";
-    if (currentFilter === "done") return r.status === "done";
-    if (currentFilter === "canceled") return r.status === "canceled";
-    return true;
-  });
-
-  const agentOpts = state.agents.map(a => `<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.badge)})</option>`).join("");
-
-  const cardsHtml = filtered.map(r => {
-    const owner = agentMap.get(r.owner);
-    const checker = agentMap.get(r.checker);
-    const coms = comMap.get(r.id) || [];
-    const turnName = r.current_turn === "user" ? "실장님" : (agentMap.get(r.current_turn)?.name || r.current_turn);
-
-    const comHtml = coms.map(c => {
-      const aName = c.author === "user" ? "실장님" : (agentMap.get(c.author)?.name || c.author);
-      const ab = c.approval_status === "approved" ? `<span class="chip ok">승인됨</span>` :
-                 c.approval_status === "rejected" ? `<span class="chip bad">수정 반려</span>` : "";
-      return `<div class="c-item">
-        <div class="c-head"><strong>${esc(aName)}</strong><span class="chip">${esc(kindLabel[c.kind] || c.kind)}</span>${ab}<span class="time">${esc(fmtTime(c.created_at))}</span></div>
-        <div class="c-body">${esc(c.content)}</div>
-      </div>`;
-    }).join("");
-
-    const gateHtml = isAdmin && r.status !== "done" ? `
-      <div class="gate">
-        <button class="btn-ok" type="button" onclick="apiPost({action:'approve',request_id:${r.id}})">승인 완료</button>
-        <button class="btn-bad" type="button" onclick="apiPost({action:'reject',request_id:${r.id}})">수정 반려</button>
-        <button class="btn-bad" type="button" onclick="cancelRequest(${r.id})">취소</button>
-      </div>` : "";
-
-    return `<article class="card">
-      <div class="req-top">
-        <span class="mode">${esc(modeLabel[r.mode] || r.mode)}</span>
-        <span class="st st-${esc(r.status)}">${esc(statusLabel[r.status] || r.status)}</span>
-        ${(r.target_agents && r.target_agents.length) ? `<span class="mode" style="background:#eef2ff;color:#3730a3">대상: ${esc(r.target_agents.map(t => (agentMap.get(t)?.name || t)).join("·"))}</span>` : ""}
-        <span class="turn">차례: <b>${esc(turnName)}</b></span>
-      </div>
-      <h3>#${r.id} ${esc(r.title)}</h3>
-      <p class="req-body">${esc(r.body)}</p>
-      <div class="meta-row">
-        <span>담당: <b>${esc(owner?.name || r.owner)}</b></span>
-        <span>검수: <b>${esc(checker?.name || r.checker)}</b></span>
-        ${r.schedule_note ? `<span class="sched">⏰ ${esc(r.schedule_note)}</span>` : ""}
-        ${r.meeting_end ? `<span class="sched">${new Date(r.meeting_end) > new Date() ? "🔴 회의 중" : "⚪ 회의 종료"}</span>` : ""}
-        ${r.chair && r.mode === "meeting" ? `<span class="sched">🪑 진행: ${esc(({builtin:"빌트인 AI",muse:"뮤즈",pickle:"피클",claude:"클로드",user:"실장님"})[r.chair] || r.chair)}</span>` : ""}
-        ${isAdmin && r.status !== "canceled" && r.status !== "done" ? `<button type="button" class="seg-b" style="flex:0 0 auto;padding:2px 8px;font-size:11px;border-radius:999px;${r.chair === "builtin" ? "background:#111827;color:#fff;border-color:#111827" : ""}" onclick="toggleChair(${r.id}, '${r.chair === "builtin" ? "pickle" : "builtin"}')">${r.chair === "builtin" ? "🤖 진행자 ON" : "🤖 진행자 OFF"}</button>` : ""}
-      </div>
-      ${gateHtml}
-      <div class="comments">${comHtml || `<div class="empty-c">아직 기록된 의견이 없습니다.</div>`}</div>
-      <form class="c-form" onsubmit="submitComment(event, ${r.id})">
-        <div class="row2">
-          <select name="author">${isAdmin ? `<option value="user">실장님</option>` : ""}${agentOpts}</select>
-          <select name="kind"><option value="comment">의견</option><option value="draft">초안 제출</option><option value="review">교차 검수</option></select>
-        </div>
-        <textarea name="content" rows="2" placeholder="초안, 검수 의견, 또는 피드백을 적으세요..." required></textarea>
-        <button class="btn-sub" type="submit">기록 남기기</button>
-      </form>
-    </article>`;
-  }).join("");
-
-  document.getElementById("app").innerHTML = `
-  <div class="wrap">
-    <header>
-      <div class="h-top">
-        <h1 class="h-title">AXion AI 사역팀 회의실</h1>
-        <div style="display:flex;gap:6px;align-items:center">
-          <span class="role-b ${isAdmin ? "" : "agent"}">${esc(state.auth.label)} · ${isAdmin ? "관리자" : "팀원"}</span>
-          <button class="btn-out" type="button" onclick="logout()">로그아웃</button>
-        </div>
-      </div>
-      <p class="h-sub">작업 카드 · 교차 검수 · 관리자 승인 게이트 · 감사 기록 (Supabase 실서버)</p>
-      <div class="agents">${state.agents.map(a => `<div class="ag-chip"><span class="ag-b">${esc(a.badge)}</span><div><div class="ag-n">${esc(a.name)}</div><div class="ag-r">${esc(a.role)}</div></div></div>`).join("")}</div>
-    </header>
-    ${flashMsg ? `<div class="flash">${esc(flashMsg)}</div>` : ""}
-    <div class="bar">
-      <div class="tabs">
-        <button class="tab ${currentFilter==="all"?"on":""}" onclick="setFilter('all')">전체 (${state.requests.length})</button>
-        <button class="tab ${currentFilter==="active"?"on":""}" onclick="setFilter('active')">대기·진행</button>
-        <button class="tab ${currentFilter==="review"?"on":""}" onclick="setFilter('review')">승인 대기</button>
-        <button class="tab ${currentFilter==="done"?"on":""}" onclick="setFilter('done')">완료</button>
-        <button class="tab ${currentFilter==="canceled"?"on":""}" onclick="setFilter('canceled')">취소</button>
-      </div>
-      <button class="btn-new" onclick="document.getElementById('new-box').classList.toggle('open')">+ 새 작업</button>
-    </div>
-    <form id="new-box" class="card new-box" onsubmit="submitCreate(event)">
-      <h3 style="margin-bottom:10px">새 작업 만들기</h3>
-      <div style="display:flex;flex-direction:column;gap:9px">
-        <input type="hidden" name="mode" id="f-mode" value="meeting" />
-        <div class="seg">
-          <button type="button" class="seg-b on" data-mode="meeting" onclick="pickMode(this)">회의 소집</button>
-          <button type="button" class="seg-b" data-mode="request" onclick="pickMode(this)">작업 요청</button>
-          <button type="button" class="seg-b" data-mode="loop" onclick="pickMode(this)">반복 작업</button>
-        </div>
-        <input class="f-big" name="title" placeholder="제목 — 한 줄로" required />
-        <textarea name="body" rows="3" placeholder="무엇을 정할지 두어 줄만 적으세요" required></textarea>
-        <div id="f-meeting-wrap">
-          <div class="seg" style="grid-template-columns:repeat(5,1fr)">
-            <button type="button" class="seg-b meet-q" data-min="0" onclick="setMeet(this)">지금</button>
-            <button type="button" class="seg-b meet-q on" data-min="30" onclick="setMeet(this)">30분 뒤</button>
-            <button type="button" class="seg-b meet-q" data-min="60" onclick="setMeet(this)">1시간</button>
-            <button type="button" class="seg-b meet-q" data-min="120" onclick="setMeet(this)">2시간</button>
-            <button type="button" class="seg-b meet-q" data-min="180" onclick="setMeet(this)">3시간</button>
-          </div>
-          <div class="f-help" id="f-meeting-label" style="margin-top:6px"></div>
-          <div class="f-help" style="margin-top:6px">회의 길이</div>
-          <div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:4px">
-            <button type="button" class="seg-b dur-q on" data-dur="30" onclick="setDur(this)">30분</button>
-            <button type="button" class="seg-b dur-q" data-dur="60" onclick="setDur(this)">1시간</button>
-            <button type="button" class="seg-b dur-q" data-dur="90" onclick="setDur(this)">1시간 30분</button>
-            <button type="button" class="seg-b dur-q" data-dur="120" onclick="setDur(this)">2시간</button>
-          </div>
-          <div class="f-help" id="f-dur-label" style="margin-top:6px"></div>
-          <div class="f-help" style="margin-top:8px">진행자 — 회의를 끌고 갈 사람 (기본 OFF, 필요할 때만 ON)</div>
-          <select name="chair" style="width:100%;margin-top:4px">
-            <option value="pickle" selected>진행자 AI 자동 참여: OFF (피클 진행)</option>
-            <option value="builtin">진행자 AI 자동 참여: ON (제미나이 1초 즉답)</option>
-            <option value="user">진행: 실장님 본인</option>
-            <option value="muse">진행: 뮤즈 (1분 — 크레딧 켜야 함)</option>
-            <option value="claude">진행: 클로드 (켜 둘 때)</option>
-          </select>
-          <details style="margin-top:6px">
-            <summary style="font-size:12px;color:var(--muted);cursor:pointer">직접 고르기 (달력)</summary>
-            <input type="datetime-local" name="meeting_at" id="f-meeting" min="${localInput(nowPlus(30))}" value="${localInput(roundTo5(nowPlus(30)))}" onchange="syncMeetLabel()" style="margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;width:100%" />
-          </details>
-        </div>
-        <input name="schedule_note" id="f-when" style="display:none" placeholder="반복 주기 (예: 매주 토 18:00)" />
-        <details>
-          <summary style="font-size:12px;color:var(--muted);cursor:pointer">고급 설정 — 담당·검수·대상 (기본: 피클·뮤즈·전체)</summary>
-          <div class="row2" style="margin-top:8px">
-            <select name="owner">${agentOpts}</select>
-            <select name="checker"><option value="muse">검수: 뮤즈 (ㅁ)</option><option value="pickle">검수: 피클 (ㅍ)</option><option value="claude">검수: 클로드 (ㅋ)</option><option value="vooy">검수: 부이 (ㅂ)</option></select>
-          </div>
-          <div style="margin-top:8px">
-            <select name="target_agents" id="f-target" style="width:100%">
-              <option value="">대상: 전체 (모두 깨우기)</option>
-              <option value="vooy">대상: 부이만</option>
-              <option value="pickle">대상: 피클만</option>
-              <option value="claude">대상: 클로드만</option>
-              <option value="muse">대상: 뮤즈만</option>
-            </select>
-            <div class="f-help" id="f-meet-hint" style="display:none;margin-top:4px"></div>
-          </div>
-        </details>
-        <button class="btn-sub" type="submit">등록하기</button>
-      </div>
-    </form>
-    <section>${cardsHtml || `<div class="card" style="color:var(--muted);font-size:13px">해당 상태의 작업이 없습니다.</div>`}</section>
-    <details class="card">
-      <summary>감사 기록 (최근 ${state.audit_logs.length}건)</summary>
-      <ul class="audit">${state.audit_logs.map(l => `<li><span class="a-time">${esc(fmtTime(l.created_at))}</span><span class="a-actor">${esc(l.actor)}</span><span class="a-act">[${esc(l.action)}]</span><span>${esc(l.detail)}</span></li>`).join("")}</ul>
-    </details>
-    <details class="card">
-      <summary>AI 팀원 연동 API 안내</summary>
-      <pre>GET ${API}?format=json
-Header: X-AI-Token: &lt;토큰&gt;
-
-POST ${API}
-Header: X-AI-Token: &lt;토큰&gt;
-Body: {"action":"add_comment","request_id":1,"author":"vooy","kind":"comment","content":"..."}</pre>
-    </details>
-  </div>`;
-  if (document.getElementById("f-meeting")) syncMeetLabel();
-}
-
-function setFilter(f) { currentFilter = f; render(); }
-
-function cancelRequest(id) {
-  const reason = prompt("취소 이유를 한 줄로 적어 주세요. (비워도 됩니다)");
-  if (reason === null) return;
-  apiPost({ action: "cancel_request", request_id: id, reason });
-}
-
-const WHEN_PLACEHOLDER = {
-  meeting: "회의 시각 — 달력에서 고르세요 (지금부터 30분 뒤부터)",
-  request: "마감 시각 (선택, 예: 내일 오전)",
-  loop: "반복 주기 (예: 매주 토 18:00)"
-};
 function nowPlus(min) { return new Date(Date.now() + min * 60000); }
 function roundTo5(d) { const x = new Date(d); x.setSeconds(0, 0); x.setMinutes(Math.ceil(x.getMinutes() / 5) * 5); return x; }
 function localInput(d) {
   const p = n => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
 }
+
+/* ---------------- token / api ---------------- */
+function getToken() {
+  const u = new URL(location.href);
+  const q = u.searchParams.get("k");
+  if (q) {
+    localStorage.setItem(TOKEN_KEY, q.trim());
+    u.searchParams.delete("k");
+    history.replaceState(null, "", u.toString());
+    return q.trim();
+  }
+  return localStorage.getItem(TOKEN_KEY) || "";
+}
+async function apiGet(tok) {
+  const res = await fetch(API + "?format=json", {
+    headers: { "X-AI-Token": tok, "Accept": "application/json" }
+  });
+  let data = null;
+  try { data = await res.json(); } catch { data = null; }
+  return { status: res.status, data };
+}
+async function apiPost(body) {
+  if (S.busy) return null;
+  S.busy = true;
+  try {
+    const res = await fetch(API + "?format=json", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json", "X-AI-Token": getToken() },
+      body: JSON.stringify(body)
+    });
+    let data = null;
+    try { data = await res.json(); } catch { data = null; }
+    if (!res.ok || !data || !data.ok) {
+      toast(errText(data && data.error), true);
+      return null;
+    }
+    S.st = data;
+    return data;
+  } catch (e) {
+    toast("네트워크 오류가 났어요. 잠시 뒤 다시 시도해 주세요.", true);
+    return null;
+  } finally {
+    S.busy = false;
+  }
+}
+function errText(code) {
+  const t = {
+    unauthorized: "토큰이 만료되었거나 유효하지 않습니다.",
+    admin_only: "관리자 토큰에서만 되는 동작입니다.",
+    read_only_token: "읽기 전용 토큰입니다.",
+    request_not_found: "안건을 찾을 수 없습니다.",
+    unknown_action: "지원하지 않는 동작입니다."
+  };
+  return t[code] || ("요청을 처리하지 못했어요" + (code ? " (" + code + ")" : ""));
+}
+
+/* ---------------- data helpers ---------------- */
+function agentMap() {
+  const m = new Map();
+  (S.st.agents || []).forEach(a => m.set(a.id, a));
+  return m;
+}
+function commentsMap() {
+  const m = new Map();
+  (S.st.comments || []).forEach(c => {
+    const arr = m.get(c.request_id) || [];
+    arr.push(c);
+    m.set(c.request_id, arr);
+  });
+  return m;
+}
+function isAdmin() { return S.st && S.st.auth && S.st.auth.role === "admin"; }
+function reqById(id) { return (S.st.requests || []).find(r => String(r.id) === String(id)); }
+function openRequests() {
+  return (S.st.requests || []).filter(r => r.status !== "done" && r.status !== "canceled");
+}
+function liveMeeting() {
+  const now = Date.now();
+  return (S.st.requests || []).find(r =>
+    r.mode === "meeting" && r.meeting_end && new Date(r.meeting_end).getTime() > now &&
+    r.status !== "done" && r.status !== "canceled");
+}
+/* 지금 차례: 가장 최근의 살아 있는 안건의 current_turn */
+function currentTurn() {
+  const r = openRequests()[0];
+  const A = agentMap();
+  if (!r) return { orb: null, name: "없음", label: "대기", req: null };
+  const t = r.current_turn;
+  const lbl = liveMeeting() ? "회의 중" : "지금 차례";
+  if (t === "user") return { orb: null, name: "실장님", label: lbl, req: r };
+  if (t === "builtin" || t === "chair") return { orb: "chair", name: "진행자", label: lbl, req: r };
+  const known = ORBS.find(o => o.id === t);
+  return { orb: known ? known.id : null, name: (A.get(t) && A.get(t).name) || t, label: lbl, req: r };
+}
+/* 진행률: 실제 status / turn 기반 (하드코딩 없음)
+   대기 0% · 진행 중 40% · 검수·승인 대기 80% · 완료 100% · 취소 0%(회색) */
+function progressOf(r) {
+  if (!r) return { p: 0, gray: true };
+  if (r.status === "canceled") return { p: 0, gray: true };
+  if (r.status === "done") return { p: 100, gray: false };
+  if (r.status === "review") return { p: 80, gray: false };
+  if (r.status === "in_progress") return { p: 40, gray: false };
+  return { p: 0, gray: false };
+}
+function lastActivity(agentId) {
+  let t = 0;
+  (S.st.comments || []).forEach(c => {
+    if (c.author !== agentId) return;
+    const ms = Date.parse(c.created_at) || 0;
+    if (ms > t) t = ms;
+  });
+  return t || null;
+}
+function orbStatus(o, turn, live) {
+  if (turn.orb === o.id) return "발언 차례";
+  if (o.id === "chair") {
+    return live ? (live.chair === "builtin" ? "자동 참여 ON" : "수동") : "대기";
+  }
+  if (live) return "회의 참석";
+  return o.pollTxt;
+}
+
+/* ---------------- render: login ---------------- */
+function renderLogin(err) {
+  $("#dock").hidden = true;
+  $("#app").style.paddingBottom = "16px";
+  $("#app").innerHTML =
+    '<div class="login-wrap"><form class="login-box g" id="loginForm">' +
+      '<span class="badge-top">BYOAI WORKROOM</span>' +
+      '<h1>AI 회의실</h1>' +
+      '<p>발급된 접속 토큰을 넣으면 라이브 룸 · 승인함 · 과제 보드가 열립니다.</p>' +
+      '<label class="lb" for="tok-in">접속 토큰</label>' +
+      '<input id="tok-in" name="tok" type="password" placeholder="adm_… 또는 agt_…" required autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      '<button class="x p" type="submit" style="margin-top:6px">회의실 들어가기</button>' +
+      (err ? '<div class="errbox">' + esc(err) + '</div>' : '') +
+    '</form></div>';
+  $("#loginForm").addEventListener("submit", onLogin);
+}
+async function onLogin(e) {
+  e.preventDefault();
+  const tok = ($("#tok-in").value || "").trim();
+  if (!tok) return;
+  const r = await apiGet(tok);
+  if (r.status !== 200 || !r.data || !r.data.ok) {
+    renderLogin("유효하지 않거나 비활성화된 토큰입니다.");
+    return;
+  }
+  localStorage.setItem(TOKEN_KEY, tok);
+  S.st = r.data;
+  renderAll();
+}
+function logout() {
+  localStorage.removeItem(TOKEN_KEY);
+  S.st = null;
+  closeSheet();
+  renderLogin();
+}
+
+/* ---------------- render: app ---------------- */
+function renderAll() {
+  if (!S.st) { renderLogin(); return; }
+  $("#app").style.paddingBottom = "";
+  $("#app").innerHTML = appHTML();
+  const dock = $("#dock");
+  dock.innerHTML = dockHTML();
+  dock.hidden = false;
+  fit();
+}
+
+function appHTML() {
+  const A = agentMap();
+  const cn = commentsMap();
+  const appr = (S.st.requests || []).filter(r => r.status === "review");
+  const need = appr.filter(r => r.current_turn === "user").length;
+  const roleLabel = (S.st.auth && S.st.auth.label) || "팀원";
+
+  return '' +
+  '<header>' +
+    '<div class="hrow">' +
+      '<h1>AI 회의실</h1>' +
+      '<div class="hright">' +
+        '<span class="live"><i class="dot" style="background:#34D399"></i>LIVE</span>' +
+        '<span class="badge' + (need ? '' : ' zero') + '" role="status" aria-label="내 승인 필요 ' + need + '건">' + need + '</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="hsub">' +
+      '<span class="rolechip" title="' + esc(roleLabel) + '">' + esc(roleLabel) + ' · ' + (isAdmin() ? "관리자" : "팀원") + '</span>' +
+      '<button class="linkbtn" type="button" data-a="logout">로그아웃</button>' +
+    '</div>' +
+  '</header>' +
+  '<section aria-label="회의실">' + stageHTML() + '</section>' +
+  '<section class="g card" aria-label="라이브 피드">' + feedHTML(cn, A) + '</section>' +
+  '<section class="sec" aria-label="내 승인 필요">' + approvalHTML(appr, A, cn) + '</section>' +
+  '<section class="sec" aria-label="상시 과제 보드">' + boardHTML(A, cn) + '</section>' +
+  '<footer class="foot">' +
+    '<button class="linkbtn" type="button" data-a="audit">감사 기록</button>' +
+    '<button class="linkbtn" type="button" data-a="api">AI 팀원 연동 안내</button>' +
+  '</footer>';
+}
+
+/* ---- live stage ---- */
+function stageHTML() {
+  const turn = currentTurn();
+  const live = liveMeeting();
+  const A = agentMap();
+  const p = (x, y, w, h) => 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px';
+  let h = '<div id="stageWrap"><div id="stage">';
+
+  /* 무대 판 + 궤도 */
+  h += '<div class="abs" style="left:29px;top:0;width:300px;height:300px;transform:perspective(900px) rotateX(62deg)">' +
+    '<div class="abs" style="inset:0;border-radius:50%;background:radial-gradient(circle,rgba(124,156,255,.28),rgba(124,156,255,0) 70%);border:1px solid rgba(255,255,255,.16)"></div>' +
+    '<div class="abs" style="inset:34px;border-radius:50%;border:1px dashed rgba(255,255,255,.25);animation:spin 40s linear infinite"></div>' +
+    '<div class="abs" style="inset:8px;border-radius:50%;background:conic-gradient(from 0deg,rgba(124,156,255,0) 0deg,rgba(124,156,255,.42) 70deg,rgba(124,156,255,0) 71deg);animation:spin 6s linear infinite"></div>' +
+  '</div>';
+
+  /* 오브 → 중앙 연결선 */
+  ORBS.forEach(a => {
+    const t = turn.orb === a.id;
+    const dx = 179 - a.x, dy = 150 - a.y;
+    const len = Math.max(0, Math.hypot(dx, dy) - 46);
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    const bg = t
+      ? 'background:repeating-linear-gradient(90deg,' + a.c + ' 0 6px,transparent 6px 14px);background-size:14px 2px;animation:flow .5s linear infinite;filter:drop-shadow(0 0 4px ' + a.c + ')'
+      : 'background:rgba(255,255,255,.12)';
+    h += '<div class="abs" style="' + p(a.x, a.y, len, 2) + ';transform-origin:0 50%;transform:rotate(' + ang + 'deg);' + bg + '"></div>';
+  });
+
+  /* 중앙: 지금 차례 */
+  h += '<div class="abs" style="left:137px;top:108px;width:84px;height:84px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.3),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.3);box-shadow:0 0 40px rgba(124,156,255,.6);backdrop-filter:blur(10px);text-align:center">' +
+    '<span style="font-size:11px;font-weight:700;color:#C9D3FF">' + esc(turn.label) + '</span>' +
+    '<span style="font-size:18px;font-weight:800;white-space:nowrap">' + esc(turn.name) + '</span>' +
+  '</div>';
+
+  /* 오브 4개 */
+  ORBS.forEach(a => {
+    const t = turn.orb === a.id;
+    const nm = (A.get(a.id) && A.get(a.id).name) || a.name;
+    const st = orbStatus(a, turn, live);
+    const bar = d => '<i style="width:3px;height:14px;border-radius:2px;background:' + a.c + ';transform-origin:bottom;animation:eq .8s ease-in-out ' + d + 's infinite"></i>';
+    const orbBg = 'radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 20%),radial-gradient(circle at 50% 50%,' + a.c + ' 0,' + a.c + ' 45%,rgba(0,0,0,.65) 140%)';
+    h += '<div class="abs" role="img" aria-label="' + esc(nm + ' · ' + st) + '" style="left:' + (a.x - 40) + 'px;top:' + (a.y - 34) + 'px;width:80px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:4">' +
+      (t ? '<span class="abs" style="top:-2px;width:76px;height:76px;border-radius:50%;border:2px dashed ' + a.c + ';animation:spin 5s linear infinite"></span>' : '') +
+      '<span style="position:relative;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:' + orbBg + ';box-shadow:0 0 ' + (t ? '44' : '24') + 'px ' + a.c + (t ? 'cc' : '66') + ',inset -7px -9px 16px rgba(0,0,0,.4),inset 5px 5px 10px rgba(255,255,255,.3)">' +
+        '<svg width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="' + a.sw + '" aria-hidden="true"><path d="' + a.logo + '"/></svg>' +
+      '</span>' +
+      '<span style="display:flex;flex-direction:column;align-items:center;padding:3px 8px;border-radius:12px;background:rgba(15,20,38,.78);border:1px solid ' + (t ? a.c : 'rgba(255,255,255,.14)') + ';backdrop-filter:blur(8px);max-width:96px">' +
+        '<b style="font-size:13px;white-space:nowrap">' + esc(nm) + '</b>' +
+        '<span style="font-size:11px;color:var(--mut);white-space:nowrap">' + esc(st) + '</span>' +
+      '</span>' +
+      (t ? '<span style="display:flex;gap:3px;align-items:flex-end;height:14px">' + bar(0) + bar(.2) + bar(.1) + bar(.3) + '</span>' : '') +
+    '</div>';
+  });
+  h += '</div></div>';
+
+  /* 폴링 주기 캡션 (마지막 활동 기반) */
+  const pl = lastActivity("pickle"), vo = lastActivity("vooy");
+  const cap = [];
+  cap.push("피클 5분" + (pl ? " · 마지막 " + fmtTime(new Date(pl).toISOString()) : ""));
+  cap.push("부이 15분" + (vo ? " · 마지막 " + fmtTime(new Date(vo).toISOString()) : ""));
+  cap.push("클로드 수동 MCP");
+  h += '<div class="stagecap">' + esc(cap.join(" · ")) + '</div>';
+  return h;
+}
+
+/* ---- live feed ---- */
+function feedHTML(cn, A) {
+  const all = (S.st.comments || []).slice().sort((a, b) => (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0));
+  const last = all.slice(-4);
+  const items = last.map(c => {
+    const o = ORBS.find(x => x.id === c.author);
+    const color = o ? o.c : "#94A3B8";
+    const nm = c.author === "user" ? "실장님" : ((A.get(c.author) && A.get(c.author).name) || c.author);
+    const one = String(c.content || "").replace(/\s+/g, " ").trim();
+    return '<div class="fd"><i style="background:radial-gradient(circle at 32% 26%,#fff 0,' + color + ' 40%,rgba(0,0,0,.6) 140%);box-shadow:0 0 10px ' + color + '99"></i>' +
+      '<div><b>' + esc(nm) + '</b><span class="t">#' + esc(c.request_id) + ' · ' + esc(fmtTime(c.created_at)) + '</span>' +
+      '<div class="m">' + esc(clip(one, 110)) + '</div></div></div>';
+  }).join("");
+  return '<div class="feedhead">' +
+      '<div class="live" style="color:var(--mut)"><i class="dot" style="background:#F87171;animation-duration:1.2s"></i>라이브 · 최근 발언</div>' +
+      '<button class="rebtn" type="button" data-a="refresh">↻ 새로고침</button>' +
+    '</div>' +
+    '<div style="display:flex;flex-direction:column;gap:10px" aria-live="polite">' + (items || '<div class="empty">아직 발언이 없습니다.</div>') + '</div>';
+}
+
+/* ---- approval ---- */
+function approvalHTML(appr, A, cn) {
+  const need = appr.filter(r => r.current_turn === "user").length;
+  let h = '<div class="sec-h"><h2>내 승인 필요 <span style="color:var(--sub);font-weight:500;font-size:12.5px">· 사람의 결정이 필요한 건</span></h2>' +
+    '<span class="count">' + need + '건</span></div>';
+  if (!appr.length) {
+    h += '<div class="g card"><div class="empty">지금 승인 대기 중인 안건이 없어요. 초안이나 교차 검수가 올라오면 여기에서 바로 승인·수정 요청할 수 있습니다.</div></div>';
+    return h;
+  }
+  h += appr.map(r => {
+    const coms = cn.get(r.id) || [];
+    const lastAgent = coms.slice().reverse().find(c => c.author !== "user" && (c.kind === "draft" || c.kind === "review" || c.kind === "comment"));
+    const fromId = (lastAgent && lastAgent.author) || r.owner;
+    const fromName = fromId === "user" ? "실장님" : ((A.get(fromId) && A.get(fromId).name) || fromId);
+    const human = r.current_turn === "user";
+    const pv = lastAgent ? clip(lastAgent.content, 150) : clip(r.body, 150);
+    const adminBtns = isAdmin()
+      ? '<div class="row">' +
+          '<button class="x p" type="button" style="flex:1.5" data-a="approve" data-id="' + r.id + '">승인</button>' +
+          '<button class="x s" type="button" style="flex:1" data-a="fix" data-id="' + r.id + '">수정 요청</button>' +
+          '<button class="x s danger" type="button" style="flex:1" data-a="reject" data-id="' + r.id + '">반려</button>' +
+        '</div>'
+      : '<div class="empty">관리자 승인이 필요한 안건입니다.</div>';
+    return '<article class="g card">' +
+      '<div class="row between">' +
+        '<span class="subline">' + esc(fromName) + ' 요청 · #' + esc(r.id) + ' ' + esc(MODE_LABEL[r.mode] || r.mode) + '</span>' +
+        '<span class="tag ' + (human ? 'human' : 'ai') + '">' + (human ? '사람 결정' : 'AI 검수 중') + '</span>' +
+      '</div>' +
+      '<h3>' + esc(r.title) + '</h3>' +
+      '<p class="preview">' + esc(pv) + '</p>' +
+      adminBtns +
+      '<button class="morebtn" type="button" data-a="detail" data-id="' + r.id + '">자세히 · 댓글 보기</button>' +
+    '</article>';
+  }).join("");
+  return h;
+}
+
+/* ---- board ---- */
+function boardHTML(A, cn) {
+  const all = S.st.requests || [];
+  const cnt = {
+    all: all.length,
+    active: all.filter(r => r.status === "pending" || r.status === "in_progress").length,
+    review: all.filter(r => r.status === "review").length,
+    done: all.filter(r => r.status === "done").length,
+    canceled: all.filter(r => r.status === "canceled").length
+  };
+  const tabs = [
+    ["all", "전체", cnt.all], ["active", "진행 중", cnt.active], ["review", "검수 대기", cnt.review],
+    ["done", "완료", cnt.done], ["canceled", "취소", cnt.canceled]
+  ];
+  const list = all.filter(r => {
+    if (S.filter === "active") return r.status === "pending" || r.status === "in_progress";
+    if (S.filter === "review") return r.status === "review";
+    if (S.filter === "done") return r.status === "done";
+    if (S.filter === "canceled") return r.status === "canceled";
+    return true;
+  });
+  const cards = list.map(r => {
+    const pr = progressOf(r);
+    const ringColor = pr.gray ? "#5B6478" : "#7C9CFF";
+    const owner = (A.get(r.owner) && A.get(r.owner).name) || r.owner;
+    const checker = (A.get(r.checker) && A.get(r.checker).name) || r.checker;
+    const n = (cn.get(r.id) || []).length;
+    return '<button class="bcard g" type="button" data-a="detail" data-id="' + r.id + '" aria-label="#' + esc(r.id) + ' ' + esc(r.title) + ' 상세">' +
+      '<span class="ring" style="--p:' + pr.p + ';--ring:' + ringColor + '"><span>' + pr.p + '%</span></span>' +
+      '<span class="binfo">' +
+        '<span class="bmeta">#' + esc(r.id) + ' · ' + esc(STATUS_LABEL[r.status] || r.status) + ' · ' + esc(fmtTime(r.updated_at || r.created_at)) + '</span>' +
+        '<span class="btitle">' + esc(r.title) + '</span>' +
+        '<span class="bmeta2">담당 ' + esc(owner) + ' · 검수 ' + esc(checker) + ' · 댓글 ' + n + '</span>' +
+      '</span>' +
+    '</button>';
+  }).join("");
+  return '<div class="sec-h"><h2>상시 과제 보드</h2><span class="count">' + cnt.all + '건</span></div>' +
+    '<div class="tabs" role="tablist">' + tabs.map(([k, l, c]) =>
+      '<button class="tab' + (S.filter === k ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (S.filter === k) + '" data-a="filter" data-k="' + k + '">' + l + ' (' + c + ')</button>'
+    ).join("") + '</div>' +
+    '<div style="display:flex;flex-direction:column;gap:10px">' + (cards || '<div class="g card"><div class="empty">해당 상태의 안건이 없습니다.</div></div>') + '</div>' +
+    '<div class="note">시각은 이 기기 시간대(' + esc(tzName()) + ') 기준 · 진행률은 실제 상태(대기 0 · 진행 40 · 검수 80 · 완료 100)에서 계산</div>';
+}
+
+/* ---- dock ---- */
+function dockHTML() {
+  const pre = S.preset === "미선택" ? "교단 · 미선택" : "교단 · " + S.preset;
+  return '<button class="x s b-new" type="button" data-a="new">+ 새 작업</button>' +
+    '<button class="x s b-pre" type="button" data-a="preset" title="교단 프리셋">' + esc(pre) + '</button>' +
+    '<button class="x cta b-go" type="button" data-a="start">지금 회의 시작</button>';
+}
+function fit() {
+  const w = $("#stageWrap"), s = $("#stage");
+  if (!w || !s) return;
+  const k = Math.min(1, (Math.min(window.innerWidth, 430) - 32) / 358);
+  s.style.transform = "translateX(-50%) scale(" + k + ")";
+  w.style.height = (300 * k) + "px";
+}
+
+/* ---------------- sheets ---------------- */
+function openSheet(type, id) {
+  S.sheet = { type, id };
+  renderSheet();
+}
+function closeSheet() {
+  S.sheet = null;
+  S.pending = null;
+  const w = $("#sheetWrap");
+  if (w) w.hidden = true;
+  const s = $("#sheet");
+  if (s) s.innerHTML = "";
+}
+function renderSheet(keepScroll) {
+  const w = $("#sheetWrap"), s = $("#sheet");
+  if (!S.sheet) { closeSheet(); return; }
+  const y = keepScroll ? s.scrollTop : 0;
+  let html = "";
+  const t = S.sheet.type;
+  if (t === "detail") html = detailHTML(S.sheet.id);
+  else if (t === "new") html = newTaskHTML();
+  else if (t === "preset") html = presetHTML();
+  else if (t === "audit") html = auditHTML();
+  else if (t === "api") html = apiHTML();
+  else if (t === "confirm") html = confirmHTML();
+  s.innerHTML = '<div class="handle"></div>' + html;
+  w.hidden = false;
+  s.scrollTop = y;
+  if (t === "new") {
+    syncMeetLabel();
+    const whenBtn = $('.seg-b[data-a="when"].on');
+    updateMeetHint(Number((whenBtn && whenBtn.dataset.k) || 30));
+  }
+}
+
+function detailHTML(id) {
+  const r = reqById(id);
+  if (!r) return '<div class="sh-head"><h2>안건을 찾을 수 없어요</h2><button class="xclose" type="button" data-a="close">✕</button></div>';
+  const A = agentMap(), cn = commentsMap();
+  const coms = cn.get(r.id) || [];
+  const pr = progressOf(r);
+  const owner = (A.get(r.owner) && A.get(r.owner).name) || r.owner;
+  const checker = (A.get(r.checker) && A.get(r.checker).name) || r.checker;
+  const turnName = r.current_turn === "user" ? "실장님" : ((A.get(r.current_turn) && A.get(r.current_turn).name) || r.current_turn);
+  const meetingLive = r.mode === "meeting" && r.meeting_end && new Date(r.meeting_end).getTime() > Date.now();
+
+  const comHtml = coms.map(c => {
+    const nm = c.author === "user" ? "실장님" : ((A.get(c.author) && A.get(c.author).name) || c.author);
+    const ap = c.approval_status === "approved" ? '<span class="chip ok">승인됨</span>'
+      : c.approval_status === "rejected" ? '<span class="chip bad">수정 반려</span>' : "";
+    return '<div class="c-item"><div class="c-head"><b>' + esc(nm) + '</b>' +
+      '<span class="chip">' + esc(KIND_LABEL[c.kind] || c.kind) + '</span>' + ap +
+      '<span class="t-line">' + esc(fmtTime(c.created_at)) + '</span></div>' +
+      '<div class="c-body bodytext">' + esc(c.content) + '</div></div>';
+  }).join("");
+
+  const adminOpts = isAdmin()
+    ? '<div class="field"><label class="lb" for="c-author">작성자</label><select id="c-author" name="author">' +
+        '<option value="user">실장님</option>' +
+        (S.st.agents || []).map(a => '<option value="' + esc(a.id) + '">' + esc(a.name) + ' (' + esc(a.badge) + ')</option>').join("") +
+      '</select></div>'
+    : '<input type="hidden" name="author" value="' + esc((S.st.auth && S.st.auth.label) || "vooy") + '">';
+
+  const gate = isAdmin() && r.status !== "done" && r.status !== "canceled"
+    ? '<div class="row">' +
+        '<button class="x p" type="button" style="flex:1.5" data-a="approve" data-id="' + r.id + '">승인</button>' +
+        '<button class="x s" type="button" style="flex:1" data-a="fix" data-id="' + r.id + '">수정 요청</button>' +
+        '<button class="x s danger" type="button" style="flex:1" data-a="reject" data-id="' + r.id + '">반려</button>' +
+      '</div>' : "";
+
+  const chairBtn = isAdmin() && r.mode === "meeting" && r.status !== "done" && r.status !== "canceled"
+    ? '<button class="x s" type="button" style="min-height:36px;font-size:12px;padding:0 12px;border-radius:999px" data-a="chair" data-id="' + r.id + '" data-k="' + (r.chair === "builtin" ? "pickle" : "builtin") + '">' +
+        '진행자 AI ' + (r.chair === "builtin" ? "ON" : "OFF") + ' → ' + (r.chair === "builtin" ? "끄기" : "켜기") + '</button>'
+    : "";
+
+  return '<div class="sh-head"><div><div class="subline">#' + esc(r.id) + ' · ' + esc(MODE_LABEL[r.mode] || r.mode) + ' · ' + esc(STATUS_LABEL[r.status] || r.status) + '</div>' +
+      '<h2 style="margin-top:4px">' + esc(r.title) + '</h2></div><button class="xclose" type="button" data-a="close" aria-label="닫기">✕</button></div>' +
+    '<div class="row between" style="gap:10px">' +
+      '<div style="display:flex;align-items:center;gap:8px;min-width:0">' +
+        '<span class="ring" style="--p:' + pr.p + ';--ring:' + (pr.gray ? "#5B6478" : "#7C9CFF") + ';width:38px;height:38px"><span style="width:30px;height:30px;font-size:10px">' + pr.p + '%</span></span>' +
+        '<span class="subline">차례 <b style="color:var(--tx)">' + esc(turnName) + '</b>' + (meetingLive ? ' · 🔴 회의 중' : '') + '</span>' +
+      '</div>' + chairBtn +
+    '</div>' +
+    '<dl class="kv">' +
+      '<dt>담당</dt><dd>' + esc(owner) + '</dd>' +
+      '<dt>검수</dt><dd>' + esc(checker) + '</dd>' +
+      '<dt>일정</dt><dd>' + (r.schedule_note ? esc(r.schedule_note) : '—') + '</dd>' +
+      (r.meeting_start ? '<dt>회의</dt><dd>' + esc(fmtDate(r.meeting_start)) + ' ' + esc(hhmm(r.meeting_start)) + '~' + esc(hhmm(r.meeting_end)) + (r.duration_min ? ' (' + esc(r.duration_min) + '분)' : '') + '</dd>' : '') +
+      '<dt>진행자</dt><dd>' + esc(CHAIR_LABEL[r.chair] || r.chair || '—') + '</dd>' +
+      (r.target_agents && r.target_agents.length ? '<dt>대상</dt><dd>' + esc(r.target_agents.map(t => (A.get(t) && A.get(t).name) || t).join(' · ')) + '</dd>' : '') +
+      '<dt>갱신</dt><dd>' + esc(fmtTime(r.updated_at || r.created_at)) + '</dd>' +
+    '</dl>' +
+    '<div class="pret bodytext" style="max-height:none">' + esc(r.body) + '</div>' +
+    gate +
+    '<div style="display:flex;flex-direction:column;gap:8px">' +
+      '<label class="lb">댓글 ' + coms.length + '건</label>' + (comHtml || '<div class="empty">아직 기록된 의견이 없습니다.</div>') +
+    '</div>' +
+    '<form id="cForm" style="display:flex;flex-direction:column;gap:8px" data-req="' + r.id + '">' +
+      '<div class="row" style="gap:8px">' + adminOpts +
+        '<div class="field"><label class="lb" for="c-kind">종류</label><select id="c-kind" name="kind">' +
+          '<option value="comment">의견</option><option value="draft">초안 제출</option><option value="review">교차 검수</option>' +
+        '</select></div>' +
+      '</div>' +
+      '<textarea name="content" rows="2" placeholder="초안, 검수 의견, 또는 피드백을 적으세요" required></textarea>' +
+      '<button class="x p" type="submit">기록 남기기</button>' +
+    '</form>' +
+    (isAdmin() && r.status !== "done" && r.status !== "canceled"
+      ? '<button class="linkbtn" type="button" style="align-self:flex-start;color:#FFB4B4" data-a="cancelreq" data-id="' + r.id + '">이 안건 취소 처리</button>'
+      : '');
+}
+
+function newTaskHTML() {
+  const A = agentMap();
+  const agentOpts = (S.st.agents || []).map(a => '<option value="' + esc(a.id) + '"' + (a.id === 'pickle' ? ' selected' : '') + '>' + esc(a.name) + '</option>').join("");
+  return '<div class="sh-head"><h2>새 작업 만들기</h2><button class="xclose" type="button" data-a="close" aria-label="닫기">✕</button></div>' +
+  '<form id="newForm" style="display:flex;flex-direction:column;gap:12px">' +
+    '<input type="hidden" name="mode" id="f-mode" value="meeting">' +
+    '<div class="seg">' +
+      '<button type="button" class="seg-b on" data-a="mode" data-k="meeting">회의 소집</button>' +
+      '<button type="button" class="seg-b" data-a="mode" data-k="request">작업 요청</button>' +
+      '<button type="button" class="seg-b" data-a="mode" data-k="loop">반복 작업</button>' +
+    '</div>' +
+    '<div class="field"><label class="lb" for="f-title">제목</label>' +
+      '<input id="f-title" name="title" placeholder="한 줄로" required></div>' +
+    '<div class="field"><label class="lb" for="f-body">내용</label>' +
+      '<textarea id="f-body" name="body" rows="3" placeholder="무엇을 정할지 두어 줄만 적으세요" required></textarea></div>' +
+    '<div id="f-meeting-wrap" style="display:flex;flex-direction:column;gap:8px">' +
+      '<label class="lb">회의 시각</label>' +
+      '<div class="seg seg5">' +
+        '<button type="button" class="seg-b" data-a="when" data-k="0">지금</button>' +
+        '<button type="button" class="seg-b on" data-a="when" data-k="30">30분 뒤</button>' +
+        '<button type="button" class="seg-b" data-a="when" data-k="60">1시간 뒤</button>' +
+        '<button type="button" class="seg-b" data-a="when" data-k="120">2시간 뒤</button>' +
+        '<button type="button" class="seg-b" data-a="when" data-k="180">3시간 뒤</button>' +
+      '</div>' +
+      '<div class="f-help" id="f-meeting-label"></div>' +
+      '<label class="lb">회의 길이</label>' +
+      '<div class="seg seg4">' +
+        '<button type="button" class="seg-b on" data-a="dur" data-k="30">30분</button>' +
+        '<button type="button" class="seg-b" data-a="dur" data-k="60">1시간</button>' +
+        '<button type="button" class="seg-b" data-a="dur" data-k="90">1시간 30분</button>' +
+        '<button type="button" class="seg-b" data-a="dur" data-k="120">2시간</button>' +
+      '</div>' +
+      '<div class="f-help" id="f-dur-label"></div>' +
+      '<details style="margin-top:2px"><summary class="lb" style="cursor:pointer">직접 고르기 (달력)</summary>' +
+        '<input type="datetime-local" name="meeting_at" id="f-meeting" min="' + localInput(nowPlus(5)) + '" value="' + localInput(roundTo5(nowPlus(30))) + '" style="margin-top:6px"></details>' +
+      '<div class="field" style="margin-top:4px"><label class="lb" for="f-chair">진행자 — 회의를 끌고 갈 사람 (기본 OFF)</label>' +
+        '<select id="f-chair" name="chair">' +
+          '<option value="pickle" selected>진행자 AI OFF · 피클 진행</option>' +
+          '<option value="builtin">진행자 AI ON · 제미나이 즉답</option>' +
+          '<option value="user">실장님 본인</option>' +
+          '<option value="muse">뮤즈 (크레딧 필요)</option>' +
+          '<option value="claude">클로드</option>' +
+        '</select></div>' +
+      '<div class="f-help" id="f-meet-hint"></div>' +
+    '</div>' +
+    '<div class="field" id="f-when-wrap" style="display:none"><label class="lb" for="f-when">일정 메모</label>' +
+      '<input id="f-when" name="schedule_note" placeholder="반복 주기 (예: 매주 토 18:00)"></div>' +
+    '<details class="adv"><summary>고급 설정 — 담당·검수·대상</summary>' +
+      '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' +
+        '<div class="row" style="gap:8px">' +
+          '<div class="field" style="flex:1"><label class="lb" for="f-owner">담당</label><select id="f-owner" name="owner">' + agentOpts + '</select></div>' +
+          '<div class="field" style="flex:1"><label class="lb" for="f-checker">검수</label><select id="f-checker" name="checker">' +
+            '<option value="muse" selected>뮤즈</option><option value="pickle">피클</option><option value="claude">클로드</option><option value="vooy">부이</option>' +
+          '</select></div>' +
+        '</div>' +
+        '<div class="field"><label class="lb" for="f-target">대상 지정</label><select id="f-target" name="target_agents">' +
+          '<option value="">전체 (모두 깨우기)</option><option value="vooy">부이만</option><option value="pickle">피클만</option>' +
+          '<option value="claude">클로드만</option><option value="muse">뮤즈만</option>' +
+        '</select></div>' +
+      '</div>' +
+    '</details>' +
+    '<button class="x p" type="submit" style="min-height:48px">등록하기</button>' +
+    '</form>';
+}
+
+function presetHTML() {
+  return '<div class="sh-head"><div><h2>교단 프리셋</h2><div class="subline">이 기기에만 저장됩니다. 새 안건 본문에 함께 적혀 AI가 교단 기준을 참고합니다.</div></div>' +
+    '<button class="xclose" type="button" data-a="close" aria-label="닫기">✕</button></div>' +
+    '<div style="display:flex;flex-direction:column;gap:8px">' +
+      PRESETS.map(p => '<button class="x ' + (S.preset === p ? 'p' : 's') + '" type="button" style="text-align:left;padding:0 14px" data-a="setpreset" data-k="' + esc(p) + '">' +
+        esc(p) + (S.preset === p ? ' ✓' : '') + '</button>').join("") +
+    '</div>';
+}
+
+function auditHTML() {
+  const rows = (S.st.audit_logs || []).map(l =>
+    '<li><span class="a-time">' + esc(fmtTime(l.created_at)) + '</span>' +
+    '<span class="a-actor">' + esc(l.actor) + '</span>' +
+    '<span class="a-act">[' + esc(l.action) + ']</span>' +
+    '<span style="flex:1 1 100%;overflow-wrap:anywhere">' + esc(l.detail) + '</span></li>').join("");
+  return '<div class="sh-head"><div><h2>감사 기록</h2><div class="subline">최근 ' + (S.st.audit_logs || []).length + '건</div></div>' +
+    '<button class="xclose" type="button" data-a="close" aria-label="닫기">✕</button></div>' +
+    '<ul class="audit">' + (rows || '<li>기록이 없습니다.</li>') + '</ul>';
+}
+
+function apiHTML() {
+  const tok = "<" + "토큰" + ">";
+  return '<div class="sh-head"><div><h2>AI 팀원 연동 안내</h2><div class="subline">스크립트·MCP는 JSON API, 브라우저 열람은 이 화면을 씁니다.</div></div>' +
+    '<button class="xclose" type="button" data-a="close" aria-label="닫기">✕</button></div>' +
+    '<pre>GET ' + API + '?format=json\nHeader: X-AI-Token: ' + tok + '\n\nPOST ' + API + '\nHeader: X-AI-Token: ' + tok + '\nBody (JSON):\n{\n  "action": "add_comment",\n  "request_id": 1,\n  "author": "vooy",\n  "kind": "comment",\n  "content": "자료 수집 완료했습니다."\n}\n\naction: create_request · add_comment · approve · reject · cancel_request · set_chair</pre>' +
+    '<div class="f-help">MCP 커넥터: ' + esc(API) + '/mcp (클로드)</div>';
+}
+
+function confirmHTML() {
+  const d = (S.sheet && S.sheet.data) || {};
+  return '<div class="sh-head"><h2>' + esc(d.title || "확인") + '</h2><button class="xclose" type="button" data-a="close" aria-label="닫기">✕</button></div>' +
+    (d.msg ? '<div class="subline">' + esc(d.msg) + '</div>' : '') +
+    (d.input ? '<div class="field"><label class="lb" for="cf-input">' + esc(d.inputLabel || "이유 (선택)") + '</label><input id="cf-input" placeholder="' + esc(d.ph || "") + '"></div>' : '') +
+    '<div class="row">' +
+      '<button class="x s" type="button" style="flex:1" data-a="close">취소</button>' +
+      '<button class="x ' + (d.danger ? 's danger' : 'p') + '" type="button" style="flex:1.4" data-a="cf-ok">' + esc(d.okLabel || "확인") + '</button>' +
+    '</div>';
+}
+
+/* ---------------- toast ---------------- */
+function toast(msg, isErr, undo) {
+  const el = $("#toast");
+  if (!el) return;
+  $(".tmsg", el).textContent = msg;
+  const u = $("button[data-a='undo']", el);
+  S.undo = undo || null;
+  u.hidden = !undo;
+  el.classList.toggle("err", !!isErr);
+  el.hidden = false;
+  clearTimeout(S.toastTimer);
+  S.toastTimer = setTimeout(() => { el.hidden = true; S.undo = null; }, undo ? 12000 : 5000);
+}
+function hideToast() {
+  const el = $("#toast");
+  if (el) el.hidden = true;
+  clearTimeout(S.toastTimer);
+  S.undo = null;
+}
+
+/* ---------------- actions ---------------- */
+async function refresh(manual) {
+  const tok = getToken();
+  if (!tok) return;
+  const r = await apiGet(tok);
+  if (r.status === 200 && r.data && r.data.ok) {
+    S.st = r.data;
+    renderAll();
+    if (manual) toast("최신 상태로 새로고침했어요");
+  } else if (r.status === 401) {
+    localStorage.removeItem(TOKEN_KEY);
+    S.st = null;
+    renderLogin("토큰이 만료되었거나 유효하지 않습니다.");
+  } else if (manual) {
+    toast("새로고침에 실패했어요. 잠시 뒤 다시 시도해 주세요.", true);
+  }
+}
+
+/* 승인/수정 요청/반려 — 모두 기존 API 액션 그대로 */
+async function act(kind, id) {
+  const r = reqById(id);
+  if (!r) return;
+  let body = null, msg = "";
+  if (kind === "approve") { body = { action: "approve", request_id: r.id }; msg = "#" + r.id + " 승인 완료"; }
+  else if (kind === "fix") { body = { action: "reject", request_id: r.id }; msg = "#" + r.id + " 수정 요청을 보냈어요"; }
+  const d = await apiPost(body);
+  if (!d) return;
+  renderAll();
+  if (S.sheet && S.sheet.type === "detail") renderSheet(true);
+  hideToast();
+  toast(msg, false, { id: r.id });
+}
+
+function askReject(id) {
+  const r = reqById(id);
+  if (!r) return;
+  S.pending = { kind: "reject", id: r.id };
+  S.sheet = {
+    type: "confirm",
+    data: {
+      title: "이 안건을 반려할까요?",
+      msg: "#" + r.id + " " + r.title + " — 반려하면 '취소'로 닫히고 담당 AI에게 사유가 댓글로 남습니다.",
+      okLabel: "반려하기", danger: true, input: true, inputLabel: "반려 사유 (권장)", ph: "예: 범위가 너무 넓어 다시 기획"
+    }
+  };
+  renderSheet();
+  S.pending = { kind: "reject", id: r.id };
+}
+async function doReject(id) {
+  const inp = $("#cf-input");
+  const reason = inp ? inp.value.trim() : "";
+  const d = await apiPost({
+    action: "cancel_request", request_id: id,
+    reason: reason ? "반려 — " + reason : "반려(사람 결정)"
+  });
+  if (!d) return;
+  closeSheet();
+  renderAll();
+  toast("#" + id + " 반려 처리했어요", false, { id });
+}
+
+function askCancel(id) {
+  const r = reqById(id);
+  if (!r) return;
+  S.sheet = {
+    type: "confirm",
+    data: {
+      title: "안건을 취소 처리할까요?",
+      msg: "#" + r.id + " " + r.title,
+      okLabel: "취소 처리", danger: true, input: true, inputLabel: "취소 이유 (선택)", ph: "비워도 됩니다"
+    }
+  };
+  renderSheet();
+  S.pending = { kind: "cancelreq", id: r.id };
+}
+async function doCancel(id) {
+  const inp = $("#cf-input");
+  const reason = inp ? inp.value.trim() : "";
+  const d = await apiPost({ action: "cancel_request", request_id: id, reason });
+  if (!d) return;
+  closeSheet();
+  renderAll();
+  toast("#" + id + " 취소 처리했어요", false, { id });
+}
+
+/* 되돌리기: 승인/수정/반려로 닫힌 안건을 '검수 대기(사람 차례)'로 되돌린다.
+   기존 add_comment(kind=review) 액션이 status=review·turn=user 로 만들기 때문 — 새 백엔드 없이 동작 */
+async function undoLast() {
+  const u = S.undo;
+  if (!u) return;
+  hideToast();
+  const d = await apiPost({
+    action: "add_comment", request_id: u.id, author: "user", kind: "review",
+    content: "[되돌림] 방금 처리한 사람 결정을 취소하고 다시 승인 대기로 돌립니다."
+  });
+  if (!d) return;
+  renderAll();
+  if (S.sheet && S.sheet.type === "detail") renderSheet(true);
+  toast("#" + u.id + " 승인 대기로 되돌렸어요");
+}
+
+async function toggleChair(id, next) {
+  const d = await apiPost({ action: "set_chair", request_id: Number(id), chair: next });
+  if (!d) return;
+  renderAll();
+  if (S.sheet && S.sheet.type === "detail") renderSheet(true);
+  toast("진행자 AI를 " + (next === "builtin" ? "켰어요 (자동 참여)" : "껐어요"));
+}
+
+/* 지금 회의 시작 — 3초 카운트다운 뒤 즉시 회의 소집(create_request) */
+function startCountdown() {
+  if (S.cd > 0) return;
+  S.cd = 3;
+  showOv(3);
+  S.cdTimer = setInterval(() => {
+    S.cd -= 1;
+    if (S.cd <= 0) {
+      clearInterval(S.cdTimer);
+      hideOv();
+      openInstantMeeting();
+    } else {
+      showOv(S.cd);
+    }
+  }, 1000);
+}
+function showOv(n) {
+  const ov = $("#ov");
+  const b = $("#num");
+  b.textContent = String(n);
+  b.style.animation = "none";
+  void b.offsetWidth;
+  b.style.animation = "pop .6s cubic-bezier(.3,1.6,.5,1)";
+  ov.hidden = false;
+}
+function hideOv() { $("#ov").hidden = true; }
+function stopCountdown() { clearInterval(S.cdTimer); S.cd = 0; hideOv(); }
+
+async function openInstantMeeting() {
+  const start = new Date();
+  const end = new Date(start.getTime() + 30 * 60000);
+  const hh = s => String(new Date(s).getHours()).padStart(2, "0") + ":" + String(new Date(s).getMinutes()).padStart(2, "0");
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  const title = "지금 회의 · " + (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  const body = "지금 바로 소집한 회의입니다. 안건은 회의 중에 댓글로 올립니다." + presetLine();
+  const data = await apiPost({
+    action: "create_request", mode: "meeting", title,
+    body,
+    owner: "pickle", checker: "muse", target_agents: "",
+    duration_min: 30,
+    meeting_start: start.toISOString(), meeting_end: end.toISOString(),
+    schedule_note: "회의: 즉시 시작 (" + hh(start) + ")~" + hh(end) + " (30분)",
+    chair: "pickle"
+  });
+  if (!data) return;
+  renderAll();
+  toast((data.flash ? data.flash + " " : "") + "30분 회의를 열었어요");
+}
+function presetLine() {
+  return S.preset && S.preset !== "미선택" ? "\n\n— 교단 프리셋: " + S.preset : "";
+}
+
+/* 새 작업 등록 */
 function pickMode(btn) {
-  document.querySelectorAll(".seg-b").forEach(b => b.classList.toggle("on", b === btn));
-  const m = btn.dataset.mode;
-  const hid = document.getElementById("f-mode");
-  const when = document.getElementById("f-when");
-  const wrap = document.getElementById("f-meeting-wrap");
+  $$('.seg-b[data-a="mode"]').forEach(b => b.classList.toggle("on", b === btn));
+  const m = btn.dataset.k;
+  const hid = $("#f-mode"), wrap = $("#f-meeting-wrap"), w = $("#f-when-wrap");
   if (hid) hid.value = m;
-  if (when) when.placeholder = WHEN_PLACEHOLDER[m] || "시각 (선택)";
   if (wrap) wrap.style.display = m === "meeting" ? "" : "none";
-  if (when) when.style.display = m === "meeting" ? "none" : "";
-  if (m !== "meeting") { applyNowTarget(false); updateMeetHint(-1); }
-  else { const on = document.querySelector(".meet-q.on"); updateMeetHint(on ? Number(on.dataset.min) : 30); }
+  if (w) w.style.display = m === "meeting" ? "none" : "";
+  if (m !== "meeting") applyNowTarget(false);
 }
-function setMeet(btn) {  const min = Number(btn.dataset.min) || 0;
-  const el = document.getElementById("f-meeting");
-  if (el) {
-    el.value = localInput(min === 0 ? new Date() : roundTo5(nowPlus(min)));
+function setWhen(btn) {
+  const min = Number(btn.dataset.k) || 0;
+  $$('.seg-b[data-a="when"]').forEach(b => b.classList.toggle("on", b === btn));
+  const el = $("#f-meeting");
+  if (el && min > 0) {
+    el.value = localInput(roundTo5(nowPlus(min)));
+    el.min = localInput(new Date(Date.now() - 60000));
+  } else if (el && min === 0) {
+    el.value = localInput(new Date());
     el.min = localInput(new Date(Date.now() - 60000));
   }
-  document.querySelectorAll(".meet-q").forEach(b => b.classList.toggle("on", b === btn));
   applyNowTarget(min === 0);
   updateMeetHint(min);
   syncMeetLabel();
 }
+function setDur(btn) {
+  $$('.seg-b[data-a="dur"]').forEach(b => b.classList.toggle("on", b === btn));
+  syncMeetLabel();
+}
 function applyNowTarget(isNow) {
-  const sel = document.getElementById("f-target");
+  const sel = $("#f-target");
   if (!sel) return;
   Array.from(sel.options).forEach(o => { o.disabled = isNow && o.value !== "claude"; });
   if (isNow) sel.value = "claude";
 }
 function updateMeetHint(min) {
-  const hint = document.getElementById("f-meet-hint");
+  const hint = $("#f-meet-hint");
   if (!hint) return;
   if (min === 0) {
     hint.innerHTML = "지금은 <b>클로드</b>만 바로 반응합니다 (켜 두셔야 합니다).";
-    hint.style.display = "";
   } else if (min >= 30) {
-    hint.innerHTML = `이 시각 전에 <b>피클</b>(최대 5분)·<b>부이</b>(최대 15분)가 확인합니다. 뮤즈는 재워 둔 상태예요.`;
-    hint.style.display = "";
+    hint.innerHTML = "이 시각 전에 <b>피클</b>(최대 5분)·<b>부이</b>(최대 15분)가 확인합니다. 뮤즈는 재워 둔 상태예요.";
   } else {
-    hint.style.display = "none";
+    hint.textContent = "";
   }
 }
-function setDur(btn) {
-  document.querySelectorAll(".dur-q").forEach(b => b.classList.toggle("on", b === btn));
-  syncMeetLabel();
-}
 function syncMeetLabel() {
-  const el = document.getElementById("f-meeting");
-  const lab = document.getElementById("f-meeting-label");
-  const durLab = document.getElementById("f-dur-label");
+  const el = $("#f-meeting"), lab = $("#f-meeting-label"), durLab = $("#f-dur-label");
   if (!el || !lab) return;
   if (!el.value) { lab.textContent = "회의 시각: 아직 안 정함"; return; }
   const d = new Date(el.value);
   const days = ["일", "월", "화", "수", "목", "금", "토"];
   const p = n => String(n).padStart(2, "0");
-  lab.textContent = `회의 시각: ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]}) ${p(d.getHours())}:${p(d.getMinutes())}`;
+  lab.textContent = "회의 시각: " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + days[d.getDay()] + ") " + p(d.getHours()) + ":" + p(d.getMinutes());
   if (durLab) {
-    const dur = Number((document.querySelector(".dur-q.on") || {}).dataset?.dur || 30);
+    const durBtn = $('.seg-b[data-a="dur"].on');
+    const dur = Number((durBtn && durBtn.dataset.k) || 30);
     const end = new Date(d.getTime() + dur * 60000);
-    durLab.innerHTML = `<b>${p(end.getHours())}:${p(end.getMinutes())} 종료</b> · 그 뒤엔 아무도 답하지 않습니다`;
+    durLab.innerHTML = "<b>" + p(end.getHours()) + ":" + p(end.getMinutes()) + " 종료</b> · 그 뒤엔 아무도 답하지 않습니다";
   }
 }
 
-function submitComment(e, id) {
-  e.preventDefault();
-  const fd = new FormData(e.target);
-  apiPost({
-    action: "add_comment",
-    request_id: id,
-    author: fd.get("author"),
-    kind: fd.get("kind"),
-    content: fd.get("content")
-  });
-}
-
-async function submitCreate(e) {
-  e.preventDefault();
-  const fd = new FormData(e.target);
-  const mode = fd.get("mode");
+async function submitCreate(form) {
+  const fd = new FormData(form);
+  const mode = fd.get("mode") || "meeting";
   let scheduleNote = String(fd.get("schedule_note") || "").trim();
   let meetingStart = null, meetingEnd = null, durationMin = null;
   if (mode === "meeting") {
     const at = String(fd.get("meeting_at") || "");
-    if (!at) { alert("회의 시각을 골라 주세요."); return; }
+    if (!at) { toast("회의 시각을 골라 주세요.", true); return; }
     const picked = new Date(at);
-    const isNow = (document.querySelector(".meet-q.on") || {}).dataset?.min === "0";
-    if (!isNow && picked.getTime() < Date.now() + 29 * 60000) { alert("회의는 지금부터 30분 뒤 이후로 잡아 주세요. (바로 시작하려면 `지금`)"); return; }
-    durationMin = Number((document.querySelector(".dur-q.on") || {}).dataset?.dur || 30);
+    const whenBtn = $('.seg-b[data-a="when"].on');
+    const isNow = whenBtn && whenBtn.dataset.k === "0";
+    if (!isNow && picked.getTime() < Date.now() + 25 * 60000) {
+      toast("회의는 지금부터 30분 뒤 이후로 잡아 주세요. (바로 시작하려면 '지금')", true);
+      return;
+    }
+    const durBtn = $('.seg-b[data-a="dur"].on');
+    durationMin = Number((durBtn && durBtn.dataset.k) || 30);
     meetingStart = picked.toISOString();
     meetingEnd = new Date(picked.getTime() + durationMin * 60000).toISOString();
-    const hhmm = s => String(new Date(s).getHours()).padStart(2, "0") + ":" + String(new Date(s).getMinutes()).padStart(2, "0");
-    scheduleNote = (isNow ? `회의: 즉시 시작 (${hhmm(meetingStart)})` : `회의: ${hhmm(meetingStart)}`) + `~${hhmm(meetingEnd)} (${durationMin}분)`;
+    const hh = s => String(new Date(s).getHours()).padStart(2, "0") + ":" + String(new Date(s).getMinutes()).padStart(2, "0");
+    scheduleNote = (isNow ? "회의: 즉시 시작 (" + hh(meetingStart) + ")" : "회의: " + hh(meetingStart)) + "~" + hh(meetingEnd) + " (" + durationMin + "분)";
   }
-  const btn = e.target.querySelector(".btn-sub");
-  if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = "등록 중…"; }
-  await apiPost({
+  const btn = form.querySelector('button[type="submit"]');
+  if (btn) { btn.disabled = true; btn.textContent = "등록 중…"; }
+  const data = await apiPost({
     action: "create_request",
     mode,
     schedule_note: scheduleNote,
     title: fd.get("title"),
-    body: fd.get("body"),
-    owner: fd.get("owner"),
-    checker: fd.get("checker"),
+    body: String(fd.get("body") || "") + presetLine(),
+    owner: fd.get("owner") || "pickle",
+    checker: fd.get("checker") || "muse",
     target_agents: fd.get("target_agents") || "",
     duration_min: durationMin,
     meeting_start: meetingStart,
@@ -492,20 +1152,108 @@ async function submitCreate(e) {
     chair: fd.get("chair") || "pickle"
   });
   if (btn) { btn.disabled = false; btn.textContent = "등록하기"; }
-}
-async function toggleChair(id, next) {
-  await apiPost({ action: "set_chair", request_id: id, chair: next });
+  if (!data) return;
+  closeSheet();
+  renderAll();
+  toast(data.flash || "등록했어요");
 }
 
+async function submitComment(form) {
+  const fd = new FormData(form);
+  const id = Number(form.dataset.req);
+  const content = String(fd.get("content") || "").trim();
+  if (!content) return;
+  const btn = form.querySelector('button[type="submit"]');
+  if (btn) { btn.disabled = true; btn.textContent = "기록 중…"; }
+  const data = await apiPost({
+    action: "add_comment", request_id: id,
+    author: fd.get("author") || "user",
+    kind: fd.get("kind") || "comment",
+    content
+  });
+  if (btn) { btn.disabled = false; btn.textContent = "기록 남기기"; }
+  if (!data) return;
+  renderAll();
+  renderSheet(true);
+  toast("기록을 남겼어요");
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-a]");
+  if (!el) return;
+  const a = el.dataset.a, id = el.dataset.id, k = el.dataset.k;
+  switch (a) {
+    case "close": closeSheet(); break;
+    case "logout": logout(); break;
+    case "refresh": refresh(true); break;
+    case "new": openSheet("new"); break;
+    case "preset": openSheet("preset"); break;
+    case "audit": openSheet("audit"); break;
+    case "api": openSheet("api"); break;
+    case "filter": S.filter = k; renderAll(); break;
+    case "detail": openSheet("detail", id); break;
+    case "approve": act("approve", id); break;
+    case "fix": act("fix", id); break;
+    case "reject": askReject(id); break;
+    case "cancelreq": askCancel(id); break;
+    case "cf-ok": {
+      const p = S.pending;
+      if (p && p.kind === "reject") doReject(p.id);
+      else if (p && p.kind === "cancelreq") doCancel(p.id);
+      break;
+    }
+    case "chair": toggleChair(id, k); break;
+    case "undo": undoLast(); break;
+    case "start": startCountdown(); break;
+    case "mode": pickMode(el); break;
+    case "when": setWhen(el); break;
+    case "dur": setDur(el); break;
+    case "setpreset": {
+      S.preset = k;
+      localStorage.setItem(PRESET_KEY, k);
+      renderAll();
+      renderSheet(true);
+      toast("교단 프리셋: " + k);
+      break;
+    }
+  }
+});
+
+document.addEventListener("submit", e => {
+  const f = e.target;
+  if (f.id === "loginForm") return; // handled separately
+  if (f.id === "newForm") { e.preventDefault(); submitCreate(f); }
+  else if (f.id === "cForm") { e.preventDefault(); submitComment(f); }
+});
+
+$("#ovCancel").addEventListener("click", stopCountdown);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (!$("#ov").hidden) stopCountdown();
+    else if (S.sheet) closeSheet();
+  }
+});
+window.addEventListener("resize", fit);
+
+/* 자동 새로고침: 90초, 시트열림/입력중에는 건너뛴다 */
+setInterval(() => {
+  if (!S.st || document.hidden || S.sheet || S.busy) return;
+  const ae = document.activeElement;
+  if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+  refresh(false);
+}, 90000);
+
+/* ---------------- boot ---------------- */
 (async () => {
   const tok = getToken();
   if (!tok) { renderLogin(); return; }
   const r = await apiGet(tok);
-  if (r.status === 200 && r.data.ok) {
-    state = r.data;
-    render();
+  if (r.status === 200 && r.data && r.data.ok) {
+    S.st = r.data;
+    renderAll();
   } else {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(TOKEN_KEY);
     renderLogin("토큰이 만료되었거나 유효하지 않습니다.");
   }
 })();
