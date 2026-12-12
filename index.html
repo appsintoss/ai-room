@@ -23,7 +23,7 @@
   [hidden]{display:none!important}
   html,body{margin:0;background:var(--bg);color:var(--tx);
     font-family:Inter,'Noto Sans KR',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-    word-break:keep-all;line-height:1.45;-webkit-text-size-adjust:100%}
+    word-break:keep-all;line-height:1.45;-webkit-text-size-adjust:100%;overflow-x:clip}
   /* keep-all can't break long latin strings (URLs, tables) — allow those to break anywhere */
   .bodytext{white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}
   .bg{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
@@ -32,7 +32,7 @@
   .bg i:nth-child(2){right:-100px;top:240px;width:280px;height:280px;background:#7C3AED;opacity:.4;animation:drift 18s ease-in-out infinite reverse}
   .bg i:nth-child(3){left:10%;bottom:40px;width:240px;height:240px;background:#06B6D4;opacity:.22;animation:drift 22s ease-in-out infinite}
 
-  #app{position:relative;z-index:1;max-width:430px;margin:0 auto;padding:16px 16px calc(118px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+  #app{position:relative;z-index:1;max-width:430px;margin:0 auto;padding:16px 16px calc(118px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;overflow-x:clip}
 
   header{display:flex;flex-direction:column;gap:8px}
   .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
