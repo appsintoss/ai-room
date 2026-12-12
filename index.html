@@ -42,9 +42,46 @@
   .hright{display:flex;align-items:center;gap:8px;flex:none}
   .live{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#7EE7B8;white-space:nowrap}
   .dot{width:7px;height:7px;border-radius:4px;animation:pulse 1.6s infinite;flex:none}
-  .badge{min-width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-weight:800;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:15px;cursor:pointer;padding:0}
-  .badge.zero{color:var(--dim);cursor:default}
-  .badge.zero{color:var(--dim)}
+  .badge{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;padding:0 13px;border-radius:999px;font-weight:800;font-size:12.5px;white-space:nowrap;flex:none;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.4);color:#FCD34D;cursor:pointer}
+  .badge.zero{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--dim);cursor:default}
+  /* view tabs: 회의실 / 과제 보드 */
+  #viewTabs{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:-2px -16px;padding:8px 16px;background:linear-gradient(180deg,#070A14 74%,rgba(7,10,20,.92))}
+  .vtab{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mut);font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap;padding:0 8px}
+  .vtab.on{background:#F4F6FB;color:#0B1020;border-color:#F4F6FB}
+  .vtab .vc{font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.14);color:inherit;flex:none}
+  .vtab.on .vc{background:rgba(11,16,32,.13)}
+  .vtab .vc.hot{background:rgba(251,191,36,.22);color:#FCD34D}
+
+  /* compact live status bar (회의 중) */
+  .livebar{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 12px;min-height:46px}
+  .lb-dots{display:flex;align-items:center;gap:5px;flex:none}
+  .lb-dots i{display:block;width:9px;height:9px;border-radius:50%}
+  .lb-turn{flex:1;min-width:0;font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lb-turn b{color:var(--tx);font-weight:800;font-size:13.5px}
+  .lb-end{flex:none;font-size:11px;color:var(--dim);white-space:nowrap}
+
+  /* live conversation bubbles */
+  .bubbles{display:flex;flex-direction:column;gap:9px;max-height:44vh;overflow-y:auto;overscroll-behavior:contain;padding:2px;scroll-behavior:smooth}
+  .bub{max-width:86%;display:flex;flex-direction:column;gap:3px}
+  .bub.ai{align-self:flex-start;align-items:flex-start}
+  .bub.me{align-self:flex-end;align-items:flex-end}
+  .bub .bh{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--dim);font-weight:600;white-space:nowrap}
+  .bub .bh b{color:var(--mut);font-weight:800;font-size:11.5px}
+  .bub .dotc{width:7px;height:7px;border-radius:50%;flex:none}
+  .bub .bt{border-radius:16px 16px 16px 5px;padding:9px 12px;font-size:13px;line-height:1.5;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:var(--mut);overflow-wrap:anywhere;white-space:pre-wrap;word-break:keep-all}
+  .bub.me .bt{border-radius:16px 16px 5px 16px;background:linear-gradient(135deg,var(--pri1),var(--pri2));border-color:transparent;color:#fff}
+  .qform{display:flex;gap:8px;align-items:center}
+  .qform input{flex:1;min-width:0;min-height:44px}
+  .qform button{flex:none;padding:0 16px;min-height:44px;border-radius:12px;font-size:13.5px}
+
+  /* guardrail sheet */
+  .safelist{display:flex;flex-direction:column;gap:6px}
+  .safe{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.24);font-size:12.5px;color:var(--mut)}
+  .safe b{color:#B8F5DA;font-weight:800;white-space:nowrap;flex:none}
+  .safe span.sd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--sub)}
+  .safe .on{flex:none;font-size:10.5px;font-weight:800;color:#86EFC0;background:rgba(52,211,153,.16);border:1px solid rgba(52,211,153,.3);padding:1px 7px;border-radius:999px;white-space:nowrap}
+  .seg8{grid-template-columns:repeat(4,1fr)}
+
   .hsub{display:flex;align-items:center;gap:10px;min-width:0}
   .rolechip{font-size:11.5px;font-weight:700;color:#C9D3FF;background:rgba(124,156,255,.16);border:1px solid rgba(124,156,255,.32);padding:3px 9px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
   .linkbtn{background:none;border:0;padding:4px 2px;color:var(--sub);font-size:11.5px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;min-height:28px}
@@ -200,7 +237,7 @@
 
 <script>
 /* ------------------------------------------------------------------ *
- * AI 회의실 v3 (Supabase 실서버 연동)
+ * AI 회의실 v4 (Supabase 실서버 연동)
  * 데이터: Edge Function ai-room (GET/POST ?format=json, X-AI-Token)
  * 쓰기 액션은 기존 스펙 그대로: create_request / add_comment /
  * approve / reject / cancel_request / set_chair
@@ -208,7 +245,9 @@
 const API = "https://fpczzpitlpjeqaldpdcq.supabase.co/functions/v1/ai-room";
 const TOKEN_KEY = "axion_ai_room_token";
 const PRESET_KEY = "axion_ai_room_church_preset";
-const PRESETS = ["미선택", "예장통합", "예장합동", "감리교", "침례교", "성결교", "순복음"];
+const RULES_KEY = "axion_ai_room_church_rules";
+const VIEW_KEY = "axion_ai_room_view";
+const PRESETS = ["미선택", "예장통합", "예장합동", "기장", "감리교", "침례교", "성결교", "순복음"];
 
 /* 오브(구성원) 배치 — 위치·색·아이콘은 v3 시안 그대로 */
 const ORBS = [
@@ -225,6 +264,8 @@ const CHAIR_LABEL = { builtin: "제미나이(자동)", pickle: "피클", muse: "
 const S = {
   st: null,
   filter: "all",
+  view: localStorage.getItem(VIEW_KEY) === "board" ? "board" : "room",
+  rules: localStorage.getItem(RULES_KEY) || "",
   preset: localStorage.getItem(PRESET_KEY) || "미선택",
   sheet: null,
   pending: null,
@@ -357,13 +398,14 @@ function liveMeeting() {
     r.mode === "meeting" && r.meeting_end && new Date(r.meeting_end).getTime() > now &&
     r.status !== "done" && r.status !== "canceled");
 }
-/* 지금 차례: 가장 최근의 살아 있는 안건의 current_turn */
+/* 지금 차례: 실시간 회의가 있으면 그 안건, 없으면 가장 최근의 살아 있는 안건 */
 function currentTurn() {
-  const r = openRequests()[0];
+  const live = liveMeeting();
+  const r = live || openRequests()[0];
   const A = agentMap();
   if (!r) return { orb: null, name: "없음", label: "대기", req: null };
   const t = r.current_turn;
-  const lbl = liveMeeting() ? "회의 중" : "지금 차례";
+  const lbl = live ? "회의 중" : "지금 차례";
   if (t === "user") return { orb: null, name: "실장님", label: lbl, req: r };
   if (t === "builtin" || t === "chair") return { orb: "chair", name: "진행자", label: lbl, req: r };
   const known = ORBS.find(o => o.id === t);
@@ -436,12 +478,17 @@ function logout() {
 /* ---------------- render: app ---------------- */
 function renderAll() {
   if (!S.st) { renderLogin(); return; }
+  const draft = ($("#qForm input") || {}).value || "";
   $("#app").style.paddingBottom = "";
   $("#app").innerHTML = appHTML();
   const dock = $("#dock");
   dock.innerHTML = dockHTML();
   dock.hidden = false;
   fit();
+  const qi = $("#qForm input");
+  if (qi && draft) qi.value = draft;
+  const bb = $("#bubbles");
+  if (bb) bb.scrollTop = bb.scrollHeight;
 }
 
 function appHTML() {
@@ -449,9 +496,23 @@ function appHTML() {
   const cn = commentsMap();
   const appr = (S.st.requests || []).filter(r => r.status === "review");
   const need = appr.filter(r => r.current_turn === "user").length;
+  const live = liveMeeting();
+  const activeN = (S.st.requests || []).filter(r => r.status === "pending" || r.status === "in_progress").length;
   const roleLabel = (S.st.auth && S.st.auth.label) || "팀원";
   const roleTag = isAdmin() ? "관리자" : "팀원";
   const roleText = roleLabel.includes(roleTag) ? roleLabel : roleLabel + " · " + roleTag;
+  const room = S.view !== "board";
+
+  /* 회의실: 회의 중이면 컴팩트 상태바 + 실시간 대화가 주인공, 대기 중이면 무대 + 4AI 상태 */
+  const roomHTML = room
+    ? (live
+        ? liveBarHTML(live) +
+          '<section class="g card" aria-label="실시간 대화">' + liveFeedHTML(live, cn, A) + '</section>' +
+          '<section class="sec" id="apprSec" aria-label="내 승인 필요">' + approvalHTML(appr, A, cn) + '</section>'
+        : '<section aria-label="회의실 무대">' + stageHTML() + '</section>' +
+          '<section class="sec" id="apprSec" aria-label="내 승인 필요">' + approvalHTML(appr, A, cn) + '</section>' +
+          '<section class="g card" aria-label="라이브 피드">' + feedHTML(cn, A) + '</section>')
+    : '<section class="sec" aria-label="과제 보드">' + boardHTML(A, cn) + '</section>';
 
   return '' +
   '<header>' +
@@ -459,7 +520,7 @@ function appHTML() {
       '<h1>AI 회의실</h1>' +
       '<div class="hright">' +
         '<span class="live"><i class="dot" style="background:#34D399"></i>LIVE</span>' +
-        '<button class="badge' + (need ? '' : ' zero') + '" type="button" data-a="' + (need ? 'goapprove' : 'none') + '" aria-label="내 승인 필요 ' + need + '건">' + need + '</button>' +
+        '<button class="badge' + (need ? '' : ' zero') + '" type="button" data-a="' + (need ? 'goapprove' : 'none') + '" aria-label="내 승인 필요 ' + need + '건">승인 ' + need + '</button>' +
       '</div>' +
     '</div>' +
     '<div class="hsub">' +
@@ -467,14 +528,57 @@ function appHTML() {
       '<button class="linkbtn" type="button" data-a="logout">로그아웃</button>' +
     '</div>' +
   '</header>' +
-  '<section aria-label="회의실">' + stageHTML() + '</section>' +
-  '<section class="sec" id="apprSec" aria-label="내 승인 필요">' + approvalHTML(appr, A, cn) + '</section>' +
-  '<section class="g card" aria-label="라이브 피드">' + feedHTML(cn, A) + '</section>' +
-  '<section class="sec" aria-label="상시 과제 보드">' + boardHTML(A, cn) + '</section>' +
+  '<div id="viewTabs" role="tablist" aria-label="화면 전환">' +
+    '<button class="vtab' + (room ? ' on' : '') + '" type="button" role="tab" aria-selected="' + room + '" data-a="view" data-k="room">회의실' +
+      (need ? '<span class="vc hot">승인 ' + need + '</span>' : '') + '</button>' +
+    '<button class="vtab' + (room ? '' : ' on') + '" type="button" role="tab" aria-selected="' + (!room) + '" data-a="view" data-k="board">과제 보드' +
+      '<span class="vc">' + activeN + '</span></button>' +
+  '</div>' +
+  roomHTML +
   '<footer class="foot">' +
     '<button class="linkbtn" type="button" data-a="audit">감사 기록</button>' +
     '<button class="linkbtn" type="button" data-a="api">AI 팀원 연동 안내</button>' +
   '</footer>';
+}
+
+/* ---- compact live bar (회의 중) ---- */
+function liveBarHTML(live) {
+  const turn = currentTurn();
+  const dots = ORBS.map(o => {
+    const on = turn.orb === o.id;
+    return '<i style="background:' + o.c + ';box-shadow:0 0 ' + (on ? '9px ' : '2px ') + o.c + (on ? '' : '99') + '"></i>';
+  }).join("");
+  return '<section class="g livebar" aria-label="회의 상태">' +
+    '<span class="lb-dots" aria-hidden="true">' + dots + '</span>' +
+    '<span class="lb-turn">지금 차례 <b>' + esc(turn.name) + '</b></span>' +
+    (live && live.meeting_end ? '<span class="lb-end">' + esc(hhmm(live.meeting_end)) + ' 종료</span>' : '') +
+    '<button class="rebtn" type="button" data-a="refresh" aria-label="새로고침">↻</button>' +
+  '</section>';
+}
+
+/* ---- live conversation (말풍선 피드 + 빠른 댓글) ---- */
+function liveFeedHTML(req, cn, A) {
+  const coms = (cn.get(req.id) || []).slice().sort((a, b) => (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0));
+  const body = coms.map(c => {
+    const me = c.author === "user";
+    const o = ORBS.find(x => x.id === c.author);
+    const color = o ? o.c : "#94A3B8";
+    const nm = me ? "실장님" : ((A.get(c.author) && A.get(c.author).name) || c.author);
+    const kind = c.kind && c.kind !== "comment" ? ' · ' + esc(KIND_LABEL[c.kind] || c.kind) : '';
+    return '<div class="bub ' + (me ? 'me' : 'ai') + '">' +
+      '<span class="bh"><i class="dotc" style="background:' + color + '"></i><b>' + esc(nm) + '</b>' + esc(hhmm(c.created_at)) + kind + '</span>' +
+      '<div class="bt">' + esc(c.content) + '</div>' +
+    '</div>';
+  }).join("");
+  return '<div class="feedhead">' +
+      '<div class="live" style="color:var(--mut)"><i class="dot" style="background:#F87171;animation-duration:1.2s"></i>실시간 대화 · #' + esc(req.id) + '</div>' +
+      '<span class="count">댓글 ' + coms.length + '</span>' +
+    '</div>' +
+    '<div class="bubbles" id="bubbles" aria-live="polite">' + (body || '<div class="empty">아직 발언이 없어요. 아래에 첫 발언을 남겨 보세요.</div>') + '</div>' +
+    '<form class="qform" id="qForm" data-req="' + esc(req.id) + '">' +
+      '<input name="content" placeholder="회의에 한 줄 남기기" autocomplete="off" required>' +
+      '<button class="x p" type="submit">보내기</button>' +
+    '</form>';
 }
 
 /* ---- live stage ---- */
@@ -645,9 +749,9 @@ function boardHTML(A, cn) {
 
 /* ---- dock ---- */
 function dockHTML() {
-  const pre = S.preset === "미선택" ? "교단 · 미선택" : "교단 · " + S.preset;
+  const pre = S.preset && S.preset !== "미선택" ? "교단 · " + S.preset : "교단 · 안전장치";
   return '<button class="x s b-new" type="button" data-a="new">+ 새 작업</button>' +
-    '<button class="x s b-pre" type="button" data-a="preset" title="교단 프리셋">' + esc(pre) + '</button>' +
+    '<button class="x s b-pre" type="button" data-a="preset" title="교단 · 안전장치">' + esc(pre) + '</button>' +
     '<button class="x cta b-go" type="button" data-a="start">지금 회의 시작</button>';
 }
 function fit() {
@@ -681,7 +785,7 @@ function renderSheet(keepScroll) {
   const t = S.sheet.type;
   if (t === "detail") html = detailHTML(S.sheet.id);
   else if (t === "new") html = newTaskHTML();
-  else if (t === "preset") html = presetHTML();
+  else if (t === "preset") html = guardHTML();
   else if (t === "audit") html = auditHTML();
   else if (t === "api") html = apiHTML();
   else if (t === "confirm") html = confirmHTML();
@@ -836,13 +940,31 @@ function newTaskHTML() {
     '</form>';
 }
 
-function presetHTML() {
-  return '<div class="sh-head"><div><h2>교단 프리셋</h2><div class="subline">이 기기에만 저장됩니다. 새 안건 본문에 함께 적혀 AI가 교단 기준을 참고합니다.</div></div>' +
+function guardHTML() {
+  const SAFE = [
+    ["개인정보보호법", "성도 연락처·헌금 비공개"],
+    ["국세청 세법", "기부금영수증 발급 기준"],
+    ["저작권", "설교·이미지·찬양 인용 범위"],
+    ["AXion AI 능력표", "자동 최신 반영됨"]
+  ];
+  return '<div class="sh-head"><div><h2>교단 · 안전장치</h2><div class="subline">기본 안전장치는 항상 켜져 있고, 교단과 우리 교회 규칙은 새 안건 본문에 함께 적혀 AI가 기준으로 삼습니다. 이 기기에만 저장됩니다.</div></div>' +
     '<button class="xclose" type="button" data-a="close" aria-label="닫기">✕</button></div>' +
-    '<div style="display:flex;flex-direction:column;gap:8px">' +
-      PRESETS.map(p => '<button class="x ' + (S.preset === p ? 'p' : 's') + '" type="button" style="text-align:left;padding:0 14px" data-a="setpreset" data-k="' + esc(p) + '">' +
-        esc(p) + (S.preset === p ? ' ✓' : '') + '</button>').join("") +
-    '</div>';
+    '<div class="field"><label class="lb">기본 자동 탑재 · 항상 ON</label>' +
+      '<div class="safelist">' + SAFE.map(([n, d]) =>
+        '<div class="safe"><b>' + esc(n) + '</b><span class="sd">' + esc(d) + '</span><span class="on">고정</span></div>').join("") +
+      '</div>' +
+      '<div class="f-help">이 4가지는 끌 수 없고, 어떤 교단을 골라도 먼저 지킵니다.</div>' +
+    '</div>' +
+    '<div class="field"><label class="lb">교단 선택</label>' +
+      '<div class="seg seg8">' + PRESETS.map(p =>
+        '<button class="seg-b' + (S.preset === p ? ' on' : '') + '" type="button" data-a="setpreset" data-k="' + esc(p) + '">' + esc(p) + '</button>').join("") +
+      '</div>' +
+    '</div>' +
+    '<div class="field"><label class="lb" for="f-rules">우리 교회 자체 규칙 (가드레일)</label>' +
+      '<textarea id="f-rules" name="rules" rows="3" placeholder="예: 주보에 성도 실명·전화번호 미기재">' + esc(S.rules || "") + '</textarea>' +
+      '<div class="f-help" id="rules-help">' + ((S.rules || "").trim() ? '저장됨 · 새 작업과 지금 회의 시작 때 본문에 자동으로 붙습니다.' : '새 작업과 지금 회의 시작 때 본문에 자동으로 붙습니다. 비워 두면 붙지 않습니다.') + '</div>' +
+    '</div>' +
+    '<button class="x p" type="button" data-a="close" style="min-height:46px">확인</button>';
 }
 
 function auditHTML() {
@@ -1041,7 +1163,7 @@ async function openInstantMeeting() {
   const d = new Date();
   const p = n => String(n).padStart(2, "0");
   const title = "지금 회의 · " + (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
-  const body = "지금 바로 소집한 회의입니다. 안건은 회의 중에 댓글로 올립니다." + presetLine();
+  const body = "지금 바로 소집한 회의입니다. 안건은 회의 중에 댓글로 올립니다." + contextTail();
   const data = await apiPost({
     action: "create_request", mode: "meeting", title,
     body,
@@ -1055,8 +1177,12 @@ async function openInstantMeeting() {
   renderAll();
   toast((data.flash ? data.flash + " " : "") + "30분 회의를 열었어요");
 }
-function presetLine() {
-  return S.preset && S.preset !== "미선택" ? "\n\n— 교단 프리셋: " + S.preset : "";
+function contextTail() {
+  const bits = [];
+  if (S.preset && S.preset !== "미선택") bits.push("— 교단 프리셋: " + S.preset);
+  const rules = String(S.rules || "").split("\n").map(s => s.trim()).filter(Boolean).join(" / ");
+  if (rules) bits.push("— 우리 교회 규칙: " + rules);
+  return bits.length ? "\n\n" + bits.join("\n") : "";
 }
 
 /* 새 작업 등록 */
@@ -1150,7 +1276,7 @@ async function submitCreate(form) {
     mode,
     schedule_note: scheduleNote,
     title: fd.get("title"),
-    body: String(fd.get("body") || "") + presetLine(),
+    body: String(fd.get("body") || "") + contextTail(),
     owner: fd.get("owner") || "pickle",
     checker: fd.get("checker") || "muse",
     target_agents: fd.get("target_agents") || "",
@@ -1172,6 +1298,7 @@ async function submitComment(form) {
   const content = String(fd.get("content") || "").trim();
   if (!content) return;
   const btn = form.querySelector('button[type="submit"]');
+  const btnLabel = btn ? btn.textContent : "";
   if (btn) { btn.disabled = true; btn.textContent = "기록 중…"; }
   const data = await apiPost({
     action: "add_comment", request_id: id,
@@ -1179,8 +1306,12 @@ async function submitComment(form) {
     kind: fd.get("kind") || "comment",
     content
   });
-  if (btn) { btn.disabled = false; btn.textContent = "기록 남기기"; }
+  if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
   if (!data) return;
+  if (form.id === "qForm") {
+    const q = form.querySelector('input[name="content"]');
+    if (q) q.value = "";
+  }
   renderAll();
   renderSheet(true);
   toast("기록을 남겼어요");
@@ -1200,9 +1331,20 @@ document.addEventListener("click", e => {
     case "audit": openSheet("audit"); break;
     case "api": openSheet("api"); break;
     case "filter": S.filter = k; renderAll(); break;
+    case "view": {
+      if (S.view === k) break;
+      S.view = k === "board" ? "board" : "room";
+      try { localStorage.setItem(VIEW_KEY, S.view); } catch {}
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      break;
+    }
     case "goapprove": {
+      S.view = "room";
+      try { localStorage.setItem(VIEW_KEY, S.view); } catch {}
+      renderAll();
       const sec = $("#apprSec");
-      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (sec) setTimeout(() => sec.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
       break;
     }
     case "none": break;
@@ -1245,6 +1387,18 @@ document.addEventListener("submit", e => {
   if (f.id === "loginForm") return; // handled separately
   if (f.id === "newForm") { e.preventDefault(); submitCreate(f); }
   else if (f.id === "cForm") { e.preventDefault(); submitComment(f); }
+  else if (f.id === "qForm") { e.preventDefault(); submitComment(f); }
+});
+
+/* 우리 교회 규칙 — 입력 즉시 이 기기에 저장 */
+document.addEventListener("input", e => {
+  if (!e.target || e.target.id !== "f-rules") return;
+  S.rules = e.target.value;
+  try { localStorage.setItem(RULES_KEY, S.rules); } catch {}
+  const h = $("#rules-help");
+  if (h) h.textContent = S.rules.trim()
+    ? "저장됨 · 새 작업과 지금 회의 시작 때 본문에 자동으로 붙습니다."
+    : "새 작업과 지금 회의 시작 때 본문에 자동으로 붙습니다. 비워 두면 붙지 않습니다.";
 });
 
 $("#ovCancel").addEventListener("click", stopCountdown);
@@ -1256,13 +1410,16 @@ document.addEventListener("keydown", e => {
 });
 window.addEventListener("resize", fit);
 
-/* 자동 새로고침: 90초, 시트열림/입력중에는 건너뛴다 */
+/* 자동 새로고침: 회의 중 15초 · 대기 중 90초, 시트열림/입력중에는 건너뛴다 */
+let tick = 0;
 setInterval(() => {
+  tick += 1;
   if (!S.st || document.hidden || S.sheet || S.busy) return;
   const ae = document.activeElement;
   if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
-  refresh(false);
-}, 90000);
+  const live = !!liveMeeting();
+  if (tick % (live ? 1 : 6) === 0) refresh(false);
+}, 15000);
 
 /* ---------------- boot ---------------- */
 (async () => {
